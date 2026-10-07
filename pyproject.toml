@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "fewerbits"
 version = "0.1.0"
 description = "Quantization sensitivity and adaptive precision for visual question answering"
+license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
     "torch>=2.3",

@@ -1,5 +1,8 @@
-# Private write-ups (proposal, report drafts) stay local
+# Private write-ups (proposal, report drafts, agent log) stay local
 /Report/
+
+# NYU HPC-specific files (SLURM scripts, env setup, job logs)
+/HPC/
 
 # Data, model outputs, caches
 /data/

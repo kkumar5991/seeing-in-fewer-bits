@@ -25,10 +25,9 @@ scripts/
   summarize.py            per-dataset/capability scores, paired deltas with bootstrap CIs, resources
   run_pilot.sh            all of the above
 tests/                    scoring unit tests (CPU only)
-AGENT_LOG.md              Agent Track log: coding-agent assumptions, failures, human corrections
 ```
 
-`data/`, `outputs/`, and `Report/` are git-ignored.
+`data/`, `outputs/`, `Report/` (proposal, report drafts, Agent Track log), and `HPC/` (NYU HPC SLURM scripts) are git-ignored.
 
 ## Setup
 
@@ -81,6 +80,10 @@ Hugging Face mirrors from lmms-lab (now under `lmms-lab-encoder`), images stored
 | 5 | Held-out routing eval, ablations, error analysis, demo |
 | 6+ | Optional: component-wise quantization (`quantization.skip_modules`) |
 | Final | Report, figures, reproducibility package, agent log, presentation |
+
+## License
+
+MIT; see [LICENSE](LICENSE).
 
 ## References
 
