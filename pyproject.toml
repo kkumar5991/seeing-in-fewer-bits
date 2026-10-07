@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fewerbits"
+version = "0.1.0"
+description = "Quantization sensitivity and adaptive precision for visual question answering"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.3",
+    "transformers>=4.51",
+    "accelerate>=1.0",
+    "bitsandbytes>=0.45",
+    "datasets>=3.0",
+    "pillow",
+    "pyyaml",
+    "numpy",
+    "pandas",
+    "tabulate",
+    "scikit-learn",
+    "matplotlib",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

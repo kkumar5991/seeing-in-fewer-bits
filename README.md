@@ -1,0 +1,91 @@
+# Seeing in Fewer Bits
+
+Quantization sensitivity and adaptive precision for visual question answering (NYU Computer Vision, Fall 2026).
+
+We measure how post-training quantization (16-bit, LLM.int8(), NF4) affects a compact VLM
+(`Qwen2.5-VL-3B-Instruct`) across VQA capabilities, then test whether image-question representations
+can predict which queries need higher precision, and route them accordingly.
+
+- **RQ1:** How does low-bit quantization affect different VQA capabilities?
+- **RQ2:** Can quantization sensitivity be predicted well enough to improve query-level precision routing?
+
+Team: Kishlay Kumar, Manav Hemal Parikh, Vedant Pandya, Vraj Thakkar.
+
+## Layout
+
+```
+configs/pilot.yaml        model, quantization, prompt, visual token budget, dataset sampling
+src/fewerbits/
+  data.py                 GQA / VQAv2 / TextVQA adapters -> one record schema; provisional capability labels
+  model.py                load at 16bit / int8 / nf4, audit quantized modules, greedy answering + timing
+  scoring.py              official VQA normalization, VQA consensus accuracy, GQA exact match
+scripts/
+  build_pilot_set.py      sample questions once; save original image bytes + manifest.jsonl
+  run_inference.py        one precision per process -> outputs/<precision>.jsonl + .meta.json
+  summarize.py            per-dataset/capability scores, paired deltas with bootstrap CIs, resources
+  run_pilot.sh            all of the above
+tests/                    scoring unit tests (CPU only)
+AGENT_LOG.md              Agent Track log: coding-agent assumptions, failures, human corrections
+```
+
+`data/`, `outputs/`, and `Report/` are git-ignored.
+
+## Setup
+
+int8/nf4 inference uses bitsandbytes and needs a **CUDA GPU** (NYU HPC, Colab, etc.).
+Sampling, scoring, summaries, and tests run on any machine.
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+## Week 1 pilot
+
+```bash
+bash scripts/run_pilot.sh            # or run the steps individually:
+python scripts/build_pilot_set.py    # ~100 questions -> data/pilot/
+python scripts/run_inference.py --precision 16bit
+python scripts/run_inference.py --precision int8
+python scripts/run_inference.py --precision nf4
+python scripts/summarize.py          # -> outputs/pilot/summary.md, scored.csv
+```
+
+Use `--limit 5` on `run_inference.py` for a quick check. Interrupted runs resume where they stopped.
+
+What the pilot should tell us:
+- whether 3B fits in GPU memory at 16-bit with the chosen visual token budget (otherwise switch to a smaller VLM for the whole study)
+- per-question latency at each precision, which sets the budget for the 1,500–2,500-question main run
+- which linear layers bitsandbytes actually converted (see the `.meta.json` files), so higher-precision exceptions can be documented
+- whether the scoring pipeline produces sane numbers (Qwen2.5-VL-3B reports roughly 79 TextVQA val at full resolution; expect a bit lower with our pixel cap)
+
+## Data sources
+
+Hugging Face mirrors from lmms-lab (now under `lmms-lab-encoder`), images stored in-dataset:
+
+| Dataset | HF path | Split | Metric |
+|---|---|---|---|
+| GQA | `lmms-lab-encoder/GQA` (`testdev_balanced_*`) | testdev | exact match |
+| VQAv2 | `lmms-lab-encoder/VQAv2` | validation | VQA consensus accuracy |
+| TextVQA | `lmms-lab-encoder/textvqa` | validation | VQA consensus accuracy |
+
+## Roadmap
+
+| Week | Milestone |
+|---|---|
+| 1 | Related work; pilot model, quantization, scoring, memory, runtime |
+| 2 | Stratified subset, audited capability labels, image-grouped 60/20/20 splits |
+| 3 | Paired precision runs; capability-level deltas, answer transitions, latency, memory |
+| 4 | Sensitivity predictor; heuristic and learned routing on validation |
+| 5 | Held-out routing eval, ablations, error analysis, demo |
+| 6+ | Optional: component-wise quantization (`quantization.skip_modules`) |
+| Final | Report, figures, reproducibility package, agent log, presentation |
+
+## References
+
+- Li et al. *MBQ: Modality-Balanced Quantization for Large Vision-Language Models.* CVPR 2025. [arXiv:2412.19509](https://arxiv.org/abs/2412.19509)
+- Das et al. *Towards Understanding Best Practices for Quantization of Vision-Language Models.* 2026. [arXiv:2601.15287](https://arxiv.org/abs/2601.15287)
+- Hudson & Manning. *GQA.* CVPR 2019. [arXiv:1902.09506](https://arxiv.org/abs/1902.09506)
+- VQA Team. [VQAv2 evaluation](https://visualqa.org/evaluation.html)
+- Singh et al. *Towards VQA Models That Can Read.* CVPR 2019. [arXiv:1904.08920](https://arxiv.org/abs/1904.08920)

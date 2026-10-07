@@ -1,0 +1,44 @@
+# Week 1 pilot: ~100 questions to check hardware fit, runtime, and the scoring pipeline.
+
+model:
+  id: Qwen/Qwen2.5-VL-3B-Instruct
+  attn_implementation: sdpa
+  # Visual token budget, held fixed across precisions. Qwen2.5-VL uses one token per 28x28 patch.
+  processor_kwargs:
+    min_pixels: 200704   # 256 * 28 * 28
+    max_pixels: 802816   # 1024 * 28 * 28
+
+quantization:
+  # Modules kept in 16-bit for int8/nf4 runs. null = transformers default (only lm_head).
+  # Example for the component-wise extension: ["visual"] keeps the vision encoder in 16-bit.
+  skip_modules: null
+  nf4_double_quant: false
+
+generation:
+  prompt_suffix: "Answer the question using a single word or phrase."
+  max_new_tokens: 16
+  warmup_steps: 2
+
+data:
+  seed: 0
+  datasets:
+    gqa:
+      hf_path: lmms-lab-encoder/GQA
+      questions_config: testdev_balanced_instructions
+      images_config: testdev_balanced_images
+      split: testdev
+      n: 34
+    vqav2:
+      hf_path: lmms-lab-encoder/VQAv2
+      split: validation
+      n: 33
+      shuffle_buffer: 1000
+    textvqa:
+      hf_path: lmms-lab-encoder/textvqa
+      split: validation
+      n: 33
+      shuffle_buffer: 1000
+
+paths:
+  data_dir: data/pilot
+  outputs_dir: outputs/pilot

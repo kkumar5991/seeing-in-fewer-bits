@@ -1,0 +1,27 @@
+# Private write-ups (proposal, report drafts) stay local
+/Report/
+
+# Data, model outputs, caches
+/data/
+/outputs/
+.cache/
+hf_cache/
+wandb/
+slurm-*.out
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
