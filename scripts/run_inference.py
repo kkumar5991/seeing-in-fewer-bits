@@ -16,6 +16,7 @@ Usage: python scripts/run_inference.py --config configs/pilot.yaml --precision n
 
 import argparse
 import json
+import logging
 import platform
 import signal
 import sys
@@ -33,9 +34,31 @@ from fewerbits.scoring import score
 
 
 # bitsandbytes LLM.int8 runs its matmuls in fp16 and warns on every call when activations are bf16
-# (~800 lines per question; transformers resets the "once" registry). Recorded in the meta instead.
+# (~800 lines per question). Recorded in the meta instead. Older bitsandbytes raises it through
+# `warnings` (and transformers resets the "once" registry); 0.50 logs it through `logging`, so the
+# warnings filter alone let ~17k lines through in job 47733. Both channels are filtered.
 INT8_CAST_WARNING = "MatMul8bitLt: inputs will be cast from torch.bfloat16 to float16"
 warnings.filterwarnings("ignore", message=INT8_CAST_WARNING)
+
+
+class _DropInt8CastWarning(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return INT8_CAST_WARNING not in record.getMessage()
+
+
+def silence_int8_cast_warning() -> None:
+    """Drop the log record at its source logger (bitsandbytes*) and at any handler that could print it.
+
+    A logger's own filters only see records logged to it directly, so the bitsandbytes loggers get
+    the filter once they exist (call after the model is loaded); the root handlers and Python's
+    last-resort stderr handler cover a logger with another name.
+    """
+    drop = _DropInt8CastWarning()
+    loggers = [logging.getLogger(name) for name in list(logging.root.manager.loggerDict)
+               if name.startswith("bitsandbytes")]
+    for target in [*loggers, *logging.getLogger().handlers, logging.lastResort]:
+        if target is not None and not any(isinstance(f, _DropInt8CastWarning) for f in target.filters):
+            target.addFilter(drop)
 
 
 def load_done(out_path: Path) -> set[str]:
@@ -95,6 +118,7 @@ def main():
         return
 
     gen = cfg["generation"]
+    silence_int8_cast_warning()
     vqa = VQAModel(
         cfg["model"]["id"], args.precision,
         processor_kwargs=cfg["model"].get("processor_kwargs"),
@@ -105,6 +129,7 @@ def main():
         max_new_tokens=gen["max_new_tokens"],
         repetition_penalty=gen.get("repetition_penalty", 1.0),
     )
+    silence_int8_cast_warning()   # again: the bitsandbytes loggers exist now
 
     if todo:
         warm_image = load_image(todo[0], data_dir)

@@ -26,14 +26,17 @@ src/fewerbits/
   features.py             shard store for hidden-state features (load_features(outputs_dir, precision))
   sampling.py             quota-based stratified sampling, image-grouped train/val/test folds
   scoring.py              official VQA normalization, VQA consensus accuracy, GQA exact match
+  results.py              load scored outputs; paired deltas, image-clustered bootstrap CIs, Holm
 scripts/
   build_pilot_set.py      sample questions once; save original image bytes + manifest.jsonl
   build_main_set.py       main set from full splits: per-capability quotas + folds -> data/main/
   run_inference.py        one precision per process -> outputs/<precision>.jsonl + .meta.json
                           + features/<precision>/shard_*.npz
   summarize.py            per-dataset/capability scores, paired deltas with bootstrap CIs, resources
+  analyze_rq1.py          RQ1 across models: per-capability deltas + figure, answer transitions,
+                          sensitivity by confidence, resources -> outputs/rq1/
   run_pilot.sh            all of the above
-tests/                    scoring, confidence, feature-store, config, sampling unit tests (CPU only)
+tests/                    scoring, confidence, feature-store, config, sampling, results tests (CPU only)
 HPC/                      NYU HPC: env setup, Slurm jobs (1-GPU and 2-GPU)
 ```
 
@@ -69,6 +72,18 @@ What the pilot should tell us:
 - per-question latency at each precision, which sets the budget for the 1,500–2,500-question main run
 - which linear layers bitsandbytes actually converted (see the `.meta.json` files), so higher-precision exceptions can be documented
 - whether the scoring pipeline produces sane numbers (Qwen2.5-VL-7B reports roughly 85 TextVQA val at full resolution; expect a bit lower with our pixel cap)
+
+## RQ1 analysis
+
+Runs on any machine (no GPU) from the run outputs plus the set's `manifest.jsonl` (images not needed):
+
+```bash
+python scripts/analyze_rq1.py        # main set, both models -> outputs/rq1/rq1.md + CSVs + figure
+python scripts/analyze_rq1.py --configs configs/pilot.yaml configs/pilot_qwen3vl8b.yaml --out outputs/rq1_pilot
+```
+
+Delta = accuracy at 16bit minus accuracy at int8/nf4 (positive = quantization hurt), on all folds. CIs come
+from a paired bootstrap over images, so questions that share an image are resampled together.
 
 ## Data sources
 
