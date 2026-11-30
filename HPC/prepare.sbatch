@@ -11,7 +11,8 @@
 #SBATCH --account=csci_ga_2271-2026fa
 #SBATCH --partition=n2c48m24
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=32G
+# n2c48m24 nodes have ~24 GB: --mem=32G is rejected ("Memory specification can not be satisfied").
+#SBATCH --mem=16G
 #SBATCH --time=02:00:00
 #SBATCH --output=HPC/logs/%x-%j.out
 #SBATCH --requeue
