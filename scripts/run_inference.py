@@ -3,12 +3,22 @@
 Run each precision in its own process so peak-memory numbers are not polluted
 by a previously loaded model.
 
+Outputs (in paths.outputs_dir):
+    <precision>.jsonl            one row per question, incl. confidence fields
+    <precision>.meta.json        environment, model audit, memory
+    features/<precision>/*.npz   final-token hidden states (see fewerbits.features)
+
+Rows and features are buffered and written together every `generation.flush_every`
+questions (and on SIGTERM, e.g. Slurm preemption), so they stay in sync on resume.
+
 Usage: python scripts/run_inference.py --config configs/pilot.yaml --precision nf4
 """
 
 import argparse
 import json
 import platform
+import signal
+import sys
 from pathlib import Path
 
 import torch
@@ -16,8 +26,27 @@ import transformers
 import yaml
 
 from fewerbits.data import load_image, read_manifest
+from fewerbits.features import feature_dir, write_shard
 from fewerbits.model import PRECISIONS, VQAModel
 from fewerbits.scoring import score
+
+
+def load_done(out_path: Path) -> set[str]:
+    """uids already answered. Drops a truncated last line (job killed mid-write) so appends stay valid."""
+    if not out_path.exists():
+        return set()
+    good, bad = [], 0
+    for line in out_path.read_text().splitlines():
+        if not line.strip():
+            continue
+        try:
+            good.append(json.loads(line))
+        except json.JSONDecodeError:
+            bad += 1
+    if bad:
+        print(f"Dropping {bad} malformed line(s) from {out_path}")
+        out_path.write_text("".join(json.dumps(r) + "\n" for r in good))
+    return {r["uid"] for r in good}
 
 
 def environment() -> dict:
@@ -50,9 +79,7 @@ def main():
     out_path = out_dir / f"{args.precision}.jsonl"
 
     # Resume support for preempted jobs.
-    done = set()
-    if out_path.exists():
-        done = {json.loads(line)["uid"] for line in out_path.open() if line.strip()}
+    done = load_done(out_path)
     todo = [r for r in records if r["uid"] not in done]
     print(f"{len(done)} already done, {len(todo)} to run")
 
@@ -65,6 +92,7 @@ def main():
         attn_implementation=cfg["model"].get("attn_implementation", "sdpa"),
         prompt_suffix=gen["prompt_suffix"],
         max_new_tokens=gen["max_new_tokens"],
+        repetition_penalty=gen.get("repetition_penalty", 1.0),
     )
 
     if todo:
@@ -74,16 +102,37 @@ def main():
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats()
 
-    with out_path.open("a") as f:
+    feat_dir = feature_dir(out_dir, args.precision)
+    flush_every = gen.get("flush_every", 25)
+    rows, feats = [], []
+
+    def flush():
+        # Features first: a kill between the two writes leaves extra features, never missing ones.
+        if not rows:
+            return
+        write_shard(feat_dir, [r["uid"] for r in rows], feats)
+        with out_path.open("a") as f:
+            f.writelines(json.dumps(r) + "\n" for r in rows)
+        rows.clear()
+        feats.clear()
+
+    # Slurm sends SIGTERM before preempting/requeueing; turn it into SystemExit so `finally` flushes.
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    try:
         for i, rec in enumerate(todo, 1):
             result = vqa.answer(load_image(rec, data_dir), rec["question"])
+            feats.append(result.pop("hidden_state"))
             row = {"uid": rec["uid"], "dataset": rec["dataset"], "capability": rec["capability"],
                    **result, "score": score(rec["dataset"], result["raw_prediction"], rec["answers"])}
-            f.write(json.dumps(row) + "\n")
-            f.flush()
+            rows.append(row)
+            if len(rows) >= flush_every:
+                flush()
             if i % 10 == 0 or i == len(todo):
                 print(f"[{args.precision}] {i}/{len(todo)}  last: {rec['question']!r} -> "
-                      f"{result['raw_prediction']!r} (score {row['score']:.2f})")
+                      f"{result['raw_prediction']!r} (score {row['score']:.2f}, "
+                      f"first-token logprob {row['first_token_logprob']:.2f})", flush=True)
+    finally:
+        flush()
 
     meta = {
         "model_id": cfg["model"]["id"],

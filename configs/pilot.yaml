@@ -17,7 +17,13 @@ quantization:
 generation:
   prompt_suffix: "Answer the question using a single word or phrase."
   max_new_tokens: 16
+  # Qwen's generation_config sets 1.05, which transformers applies even under greedy decoding
+  # (and it also penalizes tokens from the prompt, e.g. "red" in "Is it red or blue?").
+  # 1.0 = plain greedy, as in the proposal. Set 1.05 to match Qwen's default.
+  repetition_penalty: 1.0
   warmup_steps: 2
+  # Rows + hidden-state features are written together every N questions (and on SIGTERM).
+  flush_every: 25
 
 data:
   seed: 0
