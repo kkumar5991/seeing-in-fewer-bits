@@ -1,8 +1,15 @@
 # Private write-ups (proposal, report drafts, agent log) stay local
 /Report/
 
-# NYU HPC-specific files (SLURM scripts, env setup, job logs)
-/HPC/
+# Slurm job logs (the folder itself is kept via .gitkeep so --output paths exist after a clone)
+/HPC/logs/*
+!/HPC/logs/.gitkeep
+
+# Google Colab notebook + repo zip (local copy of code for upload)
+/Colab/
+
+# Singularity overlays, if one is ever placed inside the repo
+*.ext3
 
 # Data, model outputs, caches
 /data/

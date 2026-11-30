@@ -17,17 +17,22 @@ Team: Kishlay Kumar, Manav Hemal Parikh, Vedant Pandya, Vraj Thakkar.
 configs/pilot.yaml        model, quantization, prompt, visual token budget, dataset sampling
 src/fewerbits/
   data.py                 GQA / VQAv2 / TextVQA adapters -> one record schema; provisional capability labels
-  model.py                load at 16bit / int8 / nf4, audit quantized modules, greedy answering + timing
+  model.py                load at 16bit / int8 / nf4, audit quantized modules, greedy answering + timing,
+                          answer confidence (token log-probs) and final-token hidden state for the router
+  features.py             shard store for hidden-state features (load_features(outputs_dir, precision))
   scoring.py              official VQA normalization, VQA consensus accuracy, GQA exact match
 scripts/
   build_pilot_set.py      sample questions once; save original image bytes + manifest.jsonl
   run_inference.py        one precision per process -> outputs/<precision>.jsonl + .meta.json
+                          + features/<precision>/shard_*.npz
   summarize.py            per-dataset/capability scores, paired deltas with bootstrap CIs, resources
   run_pilot.sh            all of the above
-tests/                    scoring unit tests (CPU only)
+tests/                    scoring, confidence, and feature-store unit tests (CPU only)
+HPC/                      NYU HPC: env setup, Slurm jobs for the pilot
 ```
 
-`data/`, `outputs/`, `Report/` (proposal, report drafts, Agent Track log), and `HPC/` (NYU HPC SLURM scripts) are git-ignored.
+`data/`, `outputs/`, `Report/` (proposal, report drafts, Agent Track log), `Colab/`, and `HPC/logs/` are git-ignored.
+`HPC/` holds the NYU HPC setup and Slurm scripts; see [HPC/README.md](HPC/README.md).
 
 ## Setup
 
