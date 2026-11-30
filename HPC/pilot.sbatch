@@ -1,12 +1,16 @@
 #!/bin/bash
-# GPU job: run the pilot at 16bit, int8, and nf4 on one A100, then summarize.
+# GPU job: run the pilot for one model at 16bit, int8, and nf4 on one A100, then summarize.
+# Default model: configs/pilot.yaml (Qwen2.5-VL-7B). For two models at once, see pilot_2gpu.sbatch.
 # Each precision runs in its own process so peak-memory numbers are clean.
 # run_inference.py resumes per question and flushes on SIGTERM, so a requeued job picks up where it stopped.
+# Don't run this and pilot_2gpu.sbatch on the same config at the same time: both would append
+# to the same outputs. Re-running after the other finished is fine (finished questions are skipped).
 #
-# Submit from the repo root after prepare_pilot.sbatch has finished:
+# Submit from the repo root after prepare_pilot.sbatch has finished (or use submit_pilot.sh):
 #   sbatch HPC/pilot.sbatch
-#   sbatch --export=ALL,LIMIT=5 HPC/pilot.sbatch               # quick check, 5 questions per precision
-#   sbatch --export=ALL,PRECISIONS="nf4" HPC/pilot.sbatch      # subset of precisions
+#   sbatch --export=ALL,LIMIT=5 HPC/pilot.sbatch                                # quick check, 5 questions per precision
+#   sbatch --export=ALL,PRECISIONS="nf4" HPC/pilot.sbatch                       # subset of precisions
+#   sbatch --export=ALL,CONFIG=configs/pilot_qwen3vl8b.yaml HPC/pilot.sbatch    # the other model
 #SBATCH --job-name=cv-pilot
 #SBATCH --account=csci_ga_2271-2026fa
 #SBATCH --partition=c12m85-a100-1
@@ -42,5 +46,5 @@ for precision in $PRECISIONS; do
 done
 
 run_in_env "python scripts/summarize.py --config $CONFIG" > /dev/null
-OUT_DIR=$(run_in_env "python -c \"import yaml; print(yaml.safe_load(open('$CONFIG'))['paths']['outputs_dir'])\"" | tail -1)
+OUT_DIR=$(run_in_env "python -m fewerbits.config $CONFIG paths.outputs_dir" | tail -1)
 echo "Done at $(date). Summary: $OUT_DIR/summary.md | GPU utilization log: HPC/logs/gpu-util-$SLURM_JOB_ID.csv"

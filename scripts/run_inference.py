@@ -23,8 +23,8 @@ from pathlib import Path
 
 import torch
 import transformers
-import yaml
 
+from fewerbits.config import load_config
 from fewerbits.data import load_image, read_manifest
 from fewerbits.features import feature_dir, write_shard
 from fewerbits.model import PRECISIONS, VQAModel
@@ -70,7 +70,7 @@ def main():
     parser.add_argument("--precision", required=True, choices=PRECISIONS)
     parser.add_argument("--limit", type=int, default=None, help="only run the first N questions")
     args = parser.parse_args()
-    cfg = yaml.safe_load(open(args.config))
+    cfg = load_config(args.config)
 
     data_dir = Path(cfg["paths"]["data_dir"])
     records = read_manifest(data_dir / "manifest.jsonl")[: args.limit]
@@ -117,7 +117,12 @@ def main():
         feats.clear()
 
     # Slurm sends SIGTERM before preempting/requeueing; turn it into SystemExit so `finally` flushes.
-    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+    # Later SIGTERMs are ignored so a second signal cannot interrupt the flush itself.
+    def on_sigterm(*_):
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        sys.exit(143)
+
+    signal.signal(signal.SIGTERM, on_sigterm)
     try:
         for i, rec in enumerate(todo, 1):
             result = vqa.answer(load_image(rec, data_dir), rec["question"])

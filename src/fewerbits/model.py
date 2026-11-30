@@ -77,7 +77,8 @@ def find_text_model(model) -> tuple[str, torch.nn.Module]:
     """Locate the language model's decoder stack (the module with embed_tokens, layers, norm).
 
     Searching by structure instead of attribute path covers both transformers layouts
-    for Qwen2.5-VL: `model.model` (<=4.51) and `model.model.language_model` (>=4.52).
+    for Qwen2.5-VL: `model.model` (<=4.51) and `model.model.language_model` (>=4.52),
+    and Qwen3-VL (`model.model.language_model`).
     """
     for name, module in model.named_modules():
         if all(hasattr(module, a) for a in ("embed_tokens", "layers", "norm")):

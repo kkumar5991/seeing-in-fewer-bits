@@ -1,9 +1,12 @@
 # Week 1 pilot: ~100 questions to check hardware fit, runtime, and the scoring pipeline.
+# Base config. Other models inherit from it with `base: pilot.yaml` (see pilot_qwen3vl8b.yaml),
+# so they share the questions (data_dir) and differ only in model + outputs_dir.
 
 model:
-  id: Qwen/Qwen2.5-VL-3B-Instruct
+  id: Qwen/Qwen2.5-VL-7B-Instruct
   attn_implementation: sdpa
-  # Visual token budget, held fixed across precisions. Qwen2.5-VL uses one token per 28x28 patch.
+  # Visual token budget: 256-1024 tokens per image, held fixed across precisions and models.
+  # Qwen2.5-VL uses one token per 28x28 patch (14 px patches, 2x2 merge).
   processor_kwargs:
     min_pixels: 200704   # 256 * 28 * 28
     max_pixels: 802816   # 1024 * 28 * 28
@@ -47,4 +50,4 @@ data:
 
 paths:
   data_dir: data/pilot
-  outputs_dir: outputs/pilot
+  outputs_dir: outputs/pilot_qwen25vl7b

@@ -3,7 +3,7 @@
 Quantization sensitivity and adaptive precision for visual question answering (NYU Computer Vision, Fall 2026).
 
 We measure how post-training quantization (16-bit, LLM.int8(), NF4) affects a compact VLM
-(`Qwen2.5-VL-3B-Instruct`) across VQA capabilities, then test whether image-question representations
+(`Qwen2.5-VL-7B-Instruct`; `Qwen3-VL-8B-Instruct` as a second model) across VQA capabilities, then test whether image-question representations
 can predict which queries need higher precision, and route them accordingly.
 
 - **RQ1:** How does low-bit quantization affect different VQA capabilities?
@@ -15,10 +15,12 @@ Team: Kishlay Kumar, Manav Hemal Parikh, Vedant Pandya, Vraj Thakkar.
 
 ```
 configs/pilot.yaml        model, quantization, prompt, visual token budget, dataset sampling
+configs/pilot_qwen3vl8b.yaml  same pilot on Qwen3-VL-8B (inherits pilot.yaml via `base:`)
 src/fewerbits/
   data.py                 GQA / VQAv2 / TextVQA adapters -> one record schema; provisional capability labels
   model.py                load at 16bit / int8 / nf4, audit quantized modules, greedy answering + timing,
                           answer confidence (token log-probs) and final-token hidden state for the router
+  config.py               YAML configs with `base:` inheritance (python -m fewerbits.config CONFIG key)
   features.py             shard store for hidden-state features (load_features(outputs_dir, precision))
   scoring.py              official VQA normalization, VQA consensus accuracy, GQA exact match
 scripts/
@@ -28,7 +30,7 @@ scripts/
   summarize.py            per-dataset/capability scores, paired deltas with bootstrap CIs, resources
   run_pilot.sh            all of the above
 tests/                    scoring, confidence, and feature-store unit tests (CPU only)
-HPC/                      NYU HPC: env setup, Slurm jobs for the pilot
+HPC/                      NYU HPC: env setup, Slurm jobs for the pilot (1-GPU and 2-GPU)
 ```
 
 `data/`, `outputs/`, `Report/` (proposal, report drafts, Agent Track log), `Colab/`, and `HPC/logs/` are git-ignored.
@@ -53,16 +55,16 @@ python scripts/build_pilot_set.py    # ~100 questions -> data/pilot/
 python scripts/run_inference.py --precision 16bit
 python scripts/run_inference.py --precision int8
 python scripts/run_inference.py --precision nf4
-python scripts/summarize.py          # -> outputs/pilot/summary.md, scored.csv
+python scripts/summarize.py          # -> outputs/pilot_qwen25vl7b/summary.md, scored.csv
 ```
 
 Use `--limit 5` on `run_inference.py` for a quick check. Interrupted runs resume where they stopped.
 
 What the pilot should tell us:
-- whether 3B fits in GPU memory at 16-bit with the chosen visual token budget (otherwise switch to a smaller VLM for the whole study)
+- whether the 7B/8B models fit in GPU memory at 16-bit with the chosen visual token budget (otherwise switch to a smaller VLM for the whole study)
 - per-question latency at each precision, which sets the budget for the 1,500–2,500-question main run
 - which linear layers bitsandbytes actually converted (see the `.meta.json` files), so higher-precision exceptions can be documented
-- whether the scoring pipeline produces sane numbers (Qwen2.5-VL-3B reports roughly 79 TextVQA val at full resolution; expect a bit lower with our pixel cap)
+- whether the scoring pipeline produces sane numbers (Qwen2.5-VL-7B reports roughly 85 TextVQA val at full resolution; expect a bit lower with our pixel cap)
 
 ## Data sources
 

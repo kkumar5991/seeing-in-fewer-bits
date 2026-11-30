@@ -12,8 +12,9 @@ export REPO_DIR=${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 export SIF=${SIF:-$SCRATCH/cuda13.0.1-cudnn9.13.0-ubuntu-24.04.3.sif}
 export OVERLAY=${OVERLAY:-$SCRATCH/CVProject/cv_env/overlay-15GB-500K.ext3}
 
-# transformers version the code was tested against (CPU, tiny model). Empty = latest.
-export TRANSFORMERS_PIN=${TRANSFORMERS_PIN:-4.56.2}
+# transformers version the code was tested against (CPU, tiny Qwen2.5-VL and Qwen3-VL). Empty = latest.
+# Qwen3-VL needs >=4.57.
+export TRANSFORMERS_PIN=${TRANSFORMERS_PIN:-4.57.1}
 
 # Caches on $SCRATCH, not $HOME (small quota) or the 15 GB overlay.
 export HF_HOME=$SCRATCH/hf_cache

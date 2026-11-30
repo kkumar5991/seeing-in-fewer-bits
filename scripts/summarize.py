@@ -11,8 +11,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import yaml
 
+from fewerbits.config import load_config
 from fewerbits.data import read_manifest
 from fewerbits.scoring import score
 
@@ -30,7 +30,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/pilot.yaml")
     args = parser.parse_args()
-    cfg = yaml.safe_load(open(args.config))
+    cfg = load_config(args.config)
     data_dir = Path(cfg["paths"]["data_dir"])
     out_dir = Path(cfg["paths"]["outputs_dir"])
 
@@ -50,7 +50,7 @@ def main():
     df = pd.concat(frames, ignore_index=True)
     df.to_csv(out_dir / "scored.csv", index=False)
 
-    lines = ["# Pilot summary", ""]
+    lines = [f"# Pilot summary: {cfg['model']['id']}", "", f"Config `{args.config}`, outputs `{out_dir}`.", ""]
 
     lines += ["## Score by dataset", "",
               df.pivot_table(index="dataset", columns="precision", values="score", aggfunc="mean")

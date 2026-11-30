@@ -1,7 +1,8 @@
 # Running on NYU HPC (Cloud Bursting)
 
 - **Account:** `csci_ga_2271-2026fa`, 300 GPU hours. Coursework must not run on Torch.
-- **GPU partition:** `c12m85-a100-1` (1 × A100 40 GB). **CPU partition:** `n2c48m24` for setup and downloads.
+- **GPU partitions:** `c12m85-a100-1` (1 × A100 40 GB) and `c24m170-a100-2` (2 × A100, two models side by side). **CPU partition:** `n2c48m24` for setup and downloads.
+- **Pilot models:** Qwen2.5-VL-7B (`configs/pilot.yaml`) and Qwen3-VL-8B (`configs/pilot_qwen3vl8b.yaml`). Both use the same questions and settings; results go to `outputs/pilot_qwen25vl7b/` and `outputs/pilot_qwen3vl8b/`.
 - **Layout:**
 
   | Path | What |
@@ -17,9 +18,10 @@
 |---|---|
 | `config.sh` | Paths, cache locations, the `SINGULARITY_*` dirs, and the `run_in_env` helper |
 | `setup_env.sh` | One-time setup: Miniforge into the overlay, writes `/ext3/env.sh`, `pip install -e .`, tests. Works with `sbatch` or `bash` |
-| `prepare_pilot.sbatch` | CPU job: samples the pilot questions and downloads the model weights |
-| `pilot.sbatch` | A100 job: 16bit → int8 → nf4, then the summary. Also logs GPU utilization |
-| `submit_pilot.sh` | Submits prepare, then the GPU job (which runs only if prepare succeeds) |
+| `prepare_pilot.sbatch` | CPU job: samples the pilot questions and downloads the model weights (one or more configs) |
+| `pilot.sbatch` | 1-GPU job: one model at 16bit → int8 → nf4, then the summary. Also logs GPU utilization |
+| `pilot_2gpu.sbatch` | 2-GPU job: both models at once, one per GPU, each 16bit → int8 → nf4 + summary |
+| `submit_pilot.sh` / `submit_pilot_2gpu.sh` | Submit prepare, then the matching GPU job (which runs only if prepare succeeds) |
 
 **About the `SINGULARITY_*` exports:** Singularity keeps its temp and cache files in `/tmp` and `$HOME`, both small. It needs them when pulling or building images, or when it can't FUSE-mount a `.sif` and unpacks it instead. Pointing them at `$SCRATCH` prevents "no space left on device". `config.sh` sets them for every job. For interactive shells, export them yourself (see step 2).
 
@@ -79,9 +81,9 @@ export PIP_CACHE_DIR=${PIP_CACHE_DIR:-$SCRATCH/.cache/pip}
 EOF
 source /ext3/env.sh
 cd $SCRATCH/CVProject/seeing-in-fewer-bits
-pip install -e ".[dev]" transformers==4.56.2
+pip install -e ".[dev]" transformers==4.57.1
 python -c "import torch, transformers, bitsandbytes; print(torch.__version__, transformers.__version__, bitsandbytes.__version__)"
-pytest -q            # expect 18 passed
+pytest -q            # expect 21 passed
 exit                 # leave the container
 exit                 # release the CPU node
 ```
@@ -100,36 +102,49 @@ source /ext3/env.sh
 
 Run everything from the repo root, `$SCRATCH/CVProject/seeing-in-fewer-bits`.
 
+**On the 2-GPU partition** (both models at once; this queue is often shorter than the 1-GPU one):
+
 ```bash
-bash HPC/submit_pilot.sh --export=ALL,LIMIT=5    # quick check: 5 questions per precision, a few GPU-minutes
+bash HPC/submit_pilot_2gpu.sh --export=ALL,LIMIT=5   # quick check: 5 questions per precision per model
 squeue -u $USER
+tail -f HPC/logs/cv-pilot2-<jobid>.out                # overview: which GPU runs which model, OK/FAILED
+tail -f HPC/logs/cv-pilot2-<jobid>-pilot.out          # Qwen2.5-VL-7B progress
+tail -f HPC/logs/cv-pilot2-<jobid>-pilot_qwen3vl8b.out  # Qwen3-VL-8B progress
+sbatch HPC/pilot_2gpu.sbatch                          # full pilot (data + weights cached by now)
+```
+
+Both GPUs start together, so neither idles. If one model fails, the other keeps going, and the overview log shows the last lines of the failed one. A 2-GPU job costs 2 GPU-hours per hour.
+
+**On the 1-GPU partition** (one model per job; the default is Qwen2.5-VL-7B):
+
+```bash
+bash HPC/submit_pilot.sh --export=ALL,LIMIT=5                                # quick check, Qwen2.5-VL-7B
+CONFIG=configs/pilot_qwen3vl8b.yaml bash HPC/submit_pilot.sh --export=ALL,LIMIT=5   # quick check, Qwen3-VL-8B
 tail -f HPC/logs/cv-pilot-<jobid>.out
 ```
 
+Don't run the 1-GPU and 2-GPU jobs on the same model at the same time: both would append to the same output file. One after the other is fine, because finished questions are skipped. If both are queued, cancel whichever is still waiting once the other starts (`scancel <jobid>`).
+
 **Check:**
-- all three precisions finish;
+- all three precisions finish, for each model;
 - answers are short;
-- `outputs/pilot/int8.meta.json` and `nf4.meta.json` show `Linear8bitLt` / `Linear4bit` under `"language"`;
+- `outputs/pilot_*/int8.meta.json` and `nf4.meta.json` show `Linear8bitLt` / `Linear4bit` under `"language"`;
 - `"feature_module"` ends in `.norm`.
 
-**Full pilot.** Data and weights are already cached, so submit the GPU job alone:
-
-```bash
-sbatch HPC/pilot.sbatch
-```
+**Full pilot.** Data and weights are already cached, so submit the GPU job alone: `sbatch HPC/pilot_2gpu.sbatch`, or `sbatch HPC/pilot.sbatch` (add `--export=ALL,CONFIG=configs/pilot_qwen3vl8b.yaml` for the other model).
 
 The 5 quick-check answers are reused. The job resumes after a requeue, and a SIGTERM flushes buffered rows first.
 
-**Results** in `outputs/pilot/`:
+**Results** in `outputs/pilot_qwen25vl7b/` and `outputs/pilot_qwen3vl8b/`:
 - `summary.md`
 - `scored.csv`
 - `<precision>.jsonl`, with predictions and confidence
 - `<precision>.meta.json`, with memory, footprint and the module audit
 - `features/<precision>/`, with hidden states
 
-`HPC/logs/gpu-util-<jobid>.csv` has GPU utilization once a minute. If it sits low for long stretches, the 20-minute idle shutdown could hit the main run.
+`HPC/logs/gpu-util-<jobid>.csv` has GPU utilization once a minute (per GPU index on the 2-GPU job). If it sits low for long stretches, the 20-minute idle shutdown could hit the main run.
 
-**Bring results to your laptop:** `cd $SCRATCH/CVProject/seeing-in-fewer-bits && tar czf pilot_results.tgz outputs/pilot data/pilot/manifest.jsonl`, then download the archive through OOD Files.
+**Bring results to your laptop:** `cd $SCRATCH/CVProject/seeing-in-fewer-bits && tar czf pilot_results.tgz outputs/pilot_* data/pilot/manifest.jsonl`, then download the archive through OOD Files.
 
 ## Watching the budget
 
@@ -149,4 +164,5 @@ Slurm charges allocated wall time. Keep `--time` tight and do downloads on `n2c4
 | Job fails instantly with no log file | `HPC/logs/` is missing (submit from the repo root, or `mkdir -p HPC/logs`) |
 | NVIDIA warnings on CPU jobs | Harmless: `run_in_env` always passes `--nv` |
 | `no space left on device` from singularity | The `SINGULARITY_*` exports are missing in this shell |
-| CUDA OOM at 16bit | Lower `max_pixels` in `configs/pilot.yaml` (unlikely on 40 GB) |
+| CUDA OOM at 16bit | Lower `max_pixels` in the config (unlikely on 40 GB: the 7B/8B models need ~17 GB at 16bit) |
+| `qwen3_vl` not recognized / `Qwen3VL...` import error | The env still has transformers < 4.57. Re-run `sbatch HPC/setup_env.sh` |

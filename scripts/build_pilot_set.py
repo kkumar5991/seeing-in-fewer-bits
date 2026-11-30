@@ -7,8 +7,8 @@ import argparse
 from collections import Counter
 from pathlib import Path
 
-import yaml
 
+from fewerbits.config import load_config
 from fewerbits.data import SAMPLERS, save_record_image, write_manifest
 
 
@@ -16,7 +16,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="configs/pilot.yaml")
     args = parser.parse_args()
-    cfg = yaml.safe_load(open(args.config))
+    cfg = load_config(args.config)
 
     data_dir = Path(cfg["paths"]["data_dir"])
     image_dir = data_dir / "images"
