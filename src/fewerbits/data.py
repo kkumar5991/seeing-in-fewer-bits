@@ -14,6 +14,7 @@ from __future__ import annotations
 import io
 import json
 import random
+from collections import defaultdict
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -138,3 +139,92 @@ def read_manifest(path: Path) -> list[dict]:
 
 def load_image(record: dict, manifest_dir: Path) -> PILImage.Image:
     return PILImage.open(manifest_dir / record["image_path"]).convert("RGB")
+
+
+# ---------------------------------------------------------------------------------------------
+# Main set: read whole splits from the Hugging Face parquet files. Metadata columns are read for
+# every question; image bytes only for the questions that get picked (see fewerbits.sampling).
+# ---------------------------------------------------------------------------------------------
+
+MAIN_FILE_PATTERNS = {
+    "vqav2": "data/{split}-*.parquet",
+    "textvqa": "data/{split}-*.parquet",
+    "gqa": "{questions_config}/*.parquet",
+}
+
+
+def _parquet_files(hf_path: str, pattern: str) -> list[Path]:
+    from huggingface_hub import snapshot_download
+
+    root = Path(snapshot_download(hf_path, repo_type="dataset", allow_patterns=[pattern]))
+    files = sorted(root.glob(pattern))
+    if not files:
+        raise FileNotFoundError(f"no files matching {pattern!r} in {hf_path}")
+    return files
+
+
+def load_candidates(name: str, cfg: dict) -> list[dict]:
+    """Every question in the split as a record without image bytes.
+
+    `cfg["files"]` (optional) overrides the parquet glob, e.g. to test on one VQAv2 shard.
+    Each record also carries `_file`/`_row`: where its image is, for fetch_images().
+    """
+    import pyarrow.parquet as pq
+
+    pattern = cfg.get("files") or MAIN_FILE_PATTERNS[name].format(**cfg)
+    out = []
+    for path in _parquet_files(cfg["hf_path"], pattern):
+        if name == "vqav2":
+            cols = ["question_id", "image_id", "question", "answers", "answer_type", "question_type",
+                    "multiple_choice_answer"]
+            for i, r in enumerate(pq.read_table(path, columns=cols).to_pylist()):
+                meta = {"question_type": r["question_type"], "answer_type": r["answer_type"],
+                        "multiple_choice_answer": r["multiple_choice_answer"]}
+                rec = _record("vqav2", cfg["split"], r["question_id"], r["image_id"], r["question"],
+                              [a["answer"] for a in r["answers"]], meta, None)
+                out.append({**rec, "_file": str(path), "_row": i})
+        elif name == "textvqa":
+            cols = ["question_id", "image_id", "question", "answers", "image_classes", "ocr_tokens",
+                    "image_width", "image_height"]
+            for i, r in enumerate(pq.read_table(path, columns=cols).to_pylist()):
+                meta = {"image_classes": r["image_classes"], "n_ocr_tokens": len(r["ocr_tokens"] or []),
+                        "image_size": [r["image_width"], r["image_height"]]}
+                rec = _record("textvqa", cfg["split"], r["question_id"], r["image_id"], r["question"],
+                              r["answers"], meta, None)
+                out.append({**rec, "_file": str(path), "_row": i})
+        elif name == "gqa":
+            cols = ["id", "imageId", "question", "answer", "fullAnswer", "groups", "types"]
+            for r in pq.read_table(path, columns=cols).to_pylist():
+                meta = {**r["types"], "group_global": r["groups"]["global"], "full_answer": r["fullAnswer"]}
+                out.append(_record("gqa", cfg["split"], r["id"], r["imageId"], r["question"], [r["answer"]],
+                                   meta, None))
+        else:
+            raise ValueError(f"unknown dataset {name!r}")
+    return out
+
+
+def fetch_images(name: str, cfg: dict, records: list[dict]) -> None:
+    """Fill `_image_bytes` (original encoded bytes) for the picked records, in place."""
+    import pyarrow.parquet as pq
+
+    if name == "gqa":
+        wanted = {r["image_id"] for r in records}
+        found = {}
+        for path in _parquet_files(cfg["hf_path"], f"{cfg['images_config']}/*.parquet"):
+            for r in pq.read_table(path, columns=["id", "image"]).to_pylist():
+                if r["id"] in wanted:
+                    found[r["id"]] = r["image"]["bytes"]
+        missing = wanted - found.keys()
+        if missing:
+            raise RuntimeError(f"GQA images not found for {len(missing)} ids, e.g. {sorted(missing)[:3]}")
+        for r in records:
+            r["_image_bytes"] = found[r["image_id"]]
+        return
+
+    by_file = defaultdict(list)
+    for r in records:
+        by_file[r["_file"]].append(r)
+    for path, recs in by_file.items():
+        images = pq.read_table(path, columns=["image"]).column("image").take([r["_row"] for r in recs])
+        for r, img in zip(recs, images.to_pylist()):
+            r["_image_bytes"] = img["bytes"]

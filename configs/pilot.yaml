@@ -1,32 +1,6 @@
 # Week 1 pilot: ~100 questions to check hardware fit, runtime, and the scoring pipeline.
-# Base config. Other models inherit from it with `base: pilot.yaml` (see pilot_qwen3vl8b.yaml),
-# so they share the questions (data_dir) and differ only in model + outputs_dir.
-
-model:
-  id: Qwen/Qwen2.5-VL-7B-Instruct
-  attn_implementation: sdpa
-  # Visual token budget: 256-1024 tokens per image, held fixed across precisions and models.
-  # Qwen2.5-VL uses one token per 28x28 patch (14 px patches, 2x2 merge).
-  processor_kwargs:
-    min_pixels: 200704   # 256 * 28 * 28
-    max_pixels: 802816   # 1024 * 28 * 28
-
-quantization:
-  # Modules kept in 16-bit for int8/nf4 runs. null = transformers default (only lm_head).
-  # Example for the component-wise extension: ["visual"] keeps the vision encoder in 16-bit.
-  skip_modules: null
-  nf4_double_quant: false
-
-generation:
-  prompt_suffix: "Answer the question using a single word or phrase."
-  max_new_tokens: 16
-  # Qwen's generation_config sets 1.05, which transformers applies even under greedy decoding
-  # (and it also penalizes tokens from the prompt, e.g. "red" in "Is it red or blue?").
-  # 1.0 = plain greedy, as in the proposal. Set 1.05 to match Qwen's default.
-  repetition_penalty: 1.0
-  warmup_steps: 2
-  # Rows + hidden-state features are written together every N questions (and on SIGTERM).
-  flush_every: 25
+# Done 11/30 (see outputs/pilot_*/summary.md). pilot_qwen3vl8b.yaml runs the same questions on Qwen3-VL-8B.
+base: [common.yaml, models/qwen25vl7b.yaml]
 
 data:
   seed: 0

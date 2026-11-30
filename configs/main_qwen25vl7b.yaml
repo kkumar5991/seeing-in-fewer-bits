@@ -1,0 +1,5 @@
+# Main set on Qwen2.5-VL-7B (RQ1 comparison): same questions, prompt, and decoding as main.yaml.
+base: [main.yaml, models/qwen25vl7b.yaml]
+
+paths:
+  outputs_dir: outputs/main_qwen25vl7b

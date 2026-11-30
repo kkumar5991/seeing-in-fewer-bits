@@ -1,12 +1,12 @@
 #!/bin/bash
 # GPU job: run the pilot for one model at 16bit, int8, and nf4 on one A100, then summarize.
-# Default model: configs/pilot.yaml (Qwen2.5-VL-7B). For two models at once, see pilot_2gpu.sbatch.
+# Default model: configs/pilot.yaml (Qwen2.5-VL-7B). For two models at once, see run_2gpu.sbatch.
 # Each precision runs in its own process so peak-memory numbers are clean.
 # run_inference.py resumes per question and flushes on SIGTERM, so a requeued job picks up where it stopped.
-# Don't run this and pilot_2gpu.sbatch on the same config at the same time: both would append
+# Don't run this and run_2gpu.sbatch on the same config at the same time: both would append
 # to the same outputs. Re-running after the other finished is fine (finished questions are skipped).
 #
-# Submit from the repo root after prepare_pilot.sbatch has finished (or use submit_pilot.sh):
+# Submit from the repo root after prepare.sbatch has finished (or use submit_pilot.sh):
 #   sbatch HPC/pilot.sbatch
 #   sbatch --export=ALL,LIMIT=5 HPC/pilot.sbatch                                # quick check, 5 questions per precision
 #   sbatch --export=ALL,PRECISIONS="nf4" HPC/pilot.sbatch                       # subset of precisions

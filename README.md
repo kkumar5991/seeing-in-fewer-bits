@@ -14,23 +14,27 @@ Team: Kishlay Kumar, Manav Hemal Parikh, Vedant Pandya, Vraj Thakkar.
 ## Layout
 
 ```
-configs/pilot.yaml        model, quantization, prompt, visual token budget, dataset sampling
-configs/pilot_qwen3vl8b.yaml  same pilot on Qwen3-VL-8B (inherits pilot.yaml via `base:`)
+configs/common.yaml       prompt, decoding, quantization (shared by every run)
+configs/models/           model id + visual token budget per model
+configs/pilot*.yaml       100-question pilot (data/pilot), one config per model
+configs/main*.yaml        ~3k-question main set (data/main) with train/val/test folds, one config per model
 src/fewerbits/
   data.py                 GQA / VQAv2 / TextVQA adapters -> one record schema; provisional capability labels
   model.py                load at 16bit / int8 / nf4, audit quantized modules, greedy answering + timing,
                           answer confidence (token log-probs) and final-token hidden state for the router
   config.py               YAML configs with `base:` inheritance (python -m fewerbits.config CONFIG key)
   features.py             shard store for hidden-state features (load_features(outputs_dir, precision))
+  sampling.py             quota-based stratified sampling, image-grouped train/val/test folds
   scoring.py              official VQA normalization, VQA consensus accuracy, GQA exact match
 scripts/
   build_pilot_set.py      sample questions once; save original image bytes + manifest.jsonl
+  build_main_set.py       main set from full splits: per-capability quotas + folds -> data/main/
   run_inference.py        one precision per process -> outputs/<precision>.jsonl + .meta.json
                           + features/<precision>/shard_*.npz
   summarize.py            per-dataset/capability scores, paired deltas with bootstrap CIs, resources
   run_pilot.sh            all of the above
-tests/                    scoring, confidence, and feature-store unit tests (CPU only)
-HPC/                      NYU HPC: env setup, Slurm jobs for the pilot (1-GPU and 2-GPU)
+tests/                    scoring, confidence, feature-store, config, sampling unit tests (CPU only)
+HPC/                      NYU HPC: env setup, Slurm jobs (1-GPU and 2-GPU)
 ```
 
 `data/`, `outputs/`, `Report/` (proposal, report drafts, Agent Track log), `Colab/`, and `HPC/logs/` are git-ignored.

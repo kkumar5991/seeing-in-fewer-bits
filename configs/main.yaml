@@ -1,0 +1,35 @@
+# Main study set: ~3,000 questions, stratified by (dataset, capability), with image-grouped
+# train/val/test folds for the router. Text reading is weighted up: in the pilot, nf4 damage on
+# Qwen3-VL-8B concentrated on TextVQA.
+# Primary model: Qwen3-VL-8B. main_qwen25vl7b.yaml runs the same questions on Qwen2.5-VL-7B.
+base: [common.yaml, models/qwen3vl8b.yaml]
+
+data:
+  builder: scripts/build_main_set.py
+  seed: 0
+  # Questions used in the pilot (which picked the model) are left out.
+  exclude_manifests: [data/pilot/manifest.jsonl]
+  # Share of each dataset's questions per fold. Grouped by image: no image is in two folds.
+  folds: {train: 0.6, val: 0.2, test: 0.2}
+  datasets:
+    textvqa:                       # 5,000 questions / 3,166 images
+      hf_path: lmms-lab-encoder/textvqa
+      split: validation
+      max_per_image: 1
+      quotas: {text_reading: 1200}
+    vqav2:                         # ~214k questions / ~40k images
+      hf_path: lmms-lab-encoder/VQAv2
+      split: validation
+      max_per_image: 1
+      quotas: {yes_no: 250, counting: 300, other: 350}
+    gqa:                           # 12,578 questions / 398 images (testdev_balanced)
+      hf_path: lmms-lab-encoder/GQA
+      questions_config: testdev_balanced_instructions
+      images_config: testdev_balanced_images
+      split: testdev
+      max_per_image: 3
+      quotas: {spatial_relational: 300, attribute: 300, object: 100, category: 100, scene: 100}
+
+paths:
+  data_dir: data/main
+  outputs_dir: outputs/main_qwen3vl8b

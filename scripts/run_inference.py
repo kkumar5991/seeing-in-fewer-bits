@@ -19,6 +19,7 @@ import json
 import platform
 import signal
 import sys
+import warnings
 from pathlib import Path
 
 import torch
@@ -29,6 +30,12 @@ from fewerbits.data import load_image, read_manifest
 from fewerbits.features import feature_dir, write_shard
 from fewerbits.model import PRECISIONS, VQAModel
 from fewerbits.scoring import score
+
+
+# bitsandbytes LLM.int8 runs its matmuls in fp16 and warns on every call when activations are bf16
+# (~800 lines per question; transformers resets the "once" registry). Recorded in the meta instead.
+INT8_CAST_WARNING = "MatMul8bitLt: inputs will be cast from torch.bfloat16 to float16"
+warnings.filterwarnings("ignore", message=INT8_CAST_WARNING)
 
 
 def load_done(out_path: Path) -> set[str]:
@@ -82,6 +89,10 @@ def main():
     done = load_done(out_path)
     todo = [r for r in records if r["uid"] not in done]
     print(f"{len(done)} already done, {len(todo)} to run")
+    meta_path = out_dir / f"{args.precision}.meta.json"
+    if not todo and meta_path.exists():
+        print(f"Complete; not loading the model ({meta_path} exists)")
+        return
 
     gen = cfg["generation"]
     vqa = VQAModel(
@@ -148,7 +159,9 @@ def main():
         "n_records": len(records),
         "resumed_from": len(done),
     }
-    (out_dir / f"{args.precision}.meta.json").write_text(json.dumps(meta, indent=2, default=str))
+    if args.precision == "int8" and vqa.dtype == torch.bfloat16:
+        meta["note"] = f"{INT8_CAST_WARNING} (bitsandbytes; warning suppressed in the log)"
+    meta_path.write_text(json.dumps(meta, indent=2, default=str))
     print(f"Wrote {out_path} and metadata")
 
 
