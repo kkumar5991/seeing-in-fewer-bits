@@ -27,6 +27,7 @@ src/fewerbits/
   sampling.py             quota-based stratified sampling, image-grouped train/val/test folds
   scoring.py              official VQA normalization, VQA consensus accuracy, GQA exact match
   results.py              load scored outputs; paired deltas, image-clustered bootstrap CIs, Holm
+  routing.py              routing curves (exact under ties), budget bootstrap, router features/models
 scripts/
   build_pilot_set.py      sample questions once; save original image bytes + manifest.jsonl
   build_main_set.py       main set from full splits: per-capability quotas + folds -> data/main/
@@ -35,8 +36,10 @@ scripts/
   summarize.py            per-dataset/capability scores, paired deltas with bootstrap CIs, resources
   analyze_rq1.py          RQ1 across models: per-capability deltas + figure, answer transitions,
                           sensitivity by confidence, resources -> outputs/rq1/
+  train_router.py         RQ2: nf4 -> 16bit sensitivity router, feature ablation, routing vs
+                          baselines on the test fold -> outputs/rq2_<model>_nf4/
   run_pilot.sh            all of the above
-tests/                    scoring, confidence, feature-store, config, sampling, results tests (CPU only)
+tests/                    scoring, confidence, feature-store, config, sampling, results, routing tests (CPU only)
 HPC/                      NYU HPC: env setup, Slurm jobs (1-GPU and 2-GPU)
 ```
 
@@ -84,6 +87,18 @@ python scripts/analyze_rq1.py --configs configs/pilot.yaml configs/pilot_qwen3vl
 
 Delta = accuracy at 16bit minus accuracy at int8/nf4 (positive = quantization hurt), on all folds. CIs come
 from a paired bootstrap over images, so questions that share an image are resampled together.
+
+## RQ2 routing
+
+```bash
+python scripts/train_router.py       # Qwen3-VL-8B, nf4 -> 16bit -> outputs/rq2_qwen3-vl-8b_nf4/rq2.md
+```
+
+Every question is answered at nf4; a router scores it from the nf4 run (answer confidence, final-token
+hidden state) and question metadata, and the top b% go to 16bit. Label: 16bit scores higher than nf4.
+Routers (logistic regression, gradient-boosted trees, per feature set) are fit on train and selected on
+val PR-AUC; test reports routed accuracy at matched budgets against random, question type, nf4
+confidence, and oracle routing, with paired bootstrap CIs over images.
 
 ## Data sources
 

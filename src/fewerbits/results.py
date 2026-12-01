@@ -23,9 +23,9 @@ def load_scored(cfg: dict) -> tuple[pd.DataFrame, dict]:
     """All precisions of one config as one long frame (one row per question x precision), plus metas.
 
     Scores are recomputed from raw predictions and the manifest's answers, so scoring fixes apply
-    without re-running inference. `image_id` and `fold` come from the manifest too. Without a
-    manifest (e.g. outputs downloaded without data/), the scores stored at inference time are used
-    and every question is its own bootstrap cluster.
+    without re-running inference. `image_id`, `fold` and `question` come from the manifest too.
+    Without a manifest (e.g. outputs downloaded without data/), the scores stored at inference time
+    are used and every question is its own bootstrap cluster.
     """
     data_dir = Path(cfg["paths"]["data_dir"])
     out_dir = Path(cfg["paths"]["outputs_dir"])
@@ -48,9 +48,11 @@ def load_scored(cfg: dict) -> tuple[pd.DataFrame, dict]:
                            for d, p, u in zip(df.dataset, df.raw_prediction, df.uid)]
             df["image_id"] = [manifest[u]["image_id"] for u in df.uid]
             df["fold"] = [manifest[u].get("fold") for u in df.uid]
+            df["question"] = [manifest[u].get("question", "") for u in df.uid]
         else:
             df["image_id"] = df.uid
             df["fold"] = None
+            df["question"] = ""
         df["answer"] = [normalize_answer(clean_prediction(p)) for p in df.raw_prediction]
         frames.append(df)
         meta_path = out_dir / f"{precision}.meta.json"
