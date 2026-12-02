@@ -14,31 +14,54 @@ from __future__ import annotations
 import io
 import json
 import random
+import re
 from collections import defaultdict
 from collections.abc import Iterator
 from pathlib import Path
 
 from PIL import Image as PILImage
 
+# GQA's own semantic type of the question program. "obj" questions are all existence checks
+# ("Is there food or ice in the photo?"), hence "existence" rather than "object" (audit, 12/1).
 GQA_SEMANTIC_TO_CAPABILITY = {
     "rel": "spatial_relational",
     "attr": "attribute",
-    "obj": "object",
+    "obj": "existence",
     "cat": "category",
     "global": "scene",
 }
 
+# VQAv2 labels come from the question wording only (audit, 12/1). VQAv2's `answer_type` is derived
+# from the annotators' answers, so using it would leak ground truth into the label (and into the
+# router's metadata features); it also put times, ages and heights under counting.
+COUNTING_PATTERN = re.compile(r"\bhow many\b|^what (?:is the )?number of\b")
+YES_NO_STARTS = {"is", "are", "was", "were", "does", "do", "did", "can", "could", "will", "would",
+                 "should", "has", "have", "had", "may", "might", "must", "shall"}
+
+
+def vqa_question_kind(question: str) -> str:
+    """counting ("how many ...", "what number of ..."), yes_no (auxiliary-verb opening without an
+    "or" choice), else other."""
+    q = question.lower().strip()
+    words = re.findall(r"[a-z0-9']+", q)
+    if COUNTING_PATTERN.search(q):
+        return "counting"
+    if words and words[0] in YES_NO_STARTS and not re.search(r"\bor\b", q):
+        return "yes_no"
+    return "other"
+
 
 def assign_capability(dataset: str, meta: dict, question: str) -> str:
-    """Provisional capability label. To be audited and refined in Week 2."""
+    """Capability label from what is known before answering: the question (and GQA's program type).
+
+    Analyses recompute labels with this function from the manifest, so a rule change applies to
+    existing runs; the `capability` stored in a manifest is the label at build time (it decided
+    the sampling quotas).
+    """
     if dataset == "textvqa":
         return "text_reading"
     if dataset == "vqav2":
-        if meta.get("answer_type") == "number" or question.lower().startswith("how many"):
-            return "counting"
-        if meta.get("answer_type") == "yes/no":
-            return "yes_no"
-        return "other"
+        return vqa_question_kind(question)
     if dataset == "gqa":
         return GQA_SEMANTIC_TO_CAPABILITY.get(meta.get("semantic", ""), "other")
     raise ValueError(f"unknown dataset {dataset!r}")

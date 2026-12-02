@@ -21,6 +21,8 @@ data:
       hf_path: lmms-lab-encoder/VQAv2
       split: validation
       max_per_image: 1
+      # data/main was sampled with the first rules (VQAv2 answer_type): 250/300/350. Relabelled by
+      # question wording (audit 12/1) the built set has yes_no 249, counting 261, other 390.
       quotas: {yes_no: 250, counting: 300, other: 350}
     gqa:                           # 12,578 questions / 398 images (testdev_balanced)
       hf_path: lmms-lab-encoder/GQA
@@ -28,7 +30,8 @@ data:
       images_config: testdev_balanced_images
       split: testdev
       max_per_image: 3
-      quotas: {spatial_relational: 300, attribute: 300, object: 100, category: 100, scene: 100}
+      # "existence" was called "object" when data/main was built (same GQA semantic type "obj").
+      quotas: {spatial_relational: 300, attribute: 300, existence: 100, category: 100, scene: 100}
 
 paths:
   data_dir: data/main

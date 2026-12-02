@@ -31,7 +31,7 @@ from fewerbits.results import (REFERENCE, TRANSITIONS, holm, load_scored, mean_c
 
 DATASET_ORDER = ["gqa", "vqav2", "textvqa"]
 DATASET_LABEL = {"gqa": "GQA", "vqav2": "VQAv2", "textvqa": "TextVQA"}
-CAPABILITY_ORDER = ["spatial_relational", "attribute", "object", "category", "scene",
+CAPABILITY_ORDER = ["spatial_relational", "attribute", "existence", "category", "scene",
                     "yes_no", "counting", "other", "text_reading"]
 CAPABILITY_LABEL = {"spatial_relational": "spatial / relational", "yes_no": "yes / no",
                     "text_reading": "text reading"}

@@ -13,7 +13,16 @@
 
 # Data, model outputs, caches
 /data/
-/outputs/
+# Results are tracked (~10 MB) so the team can work from them; everything else in outputs/ stays
+# local. Not tracked: hidden-state features (~260 MB, needed only to retrain the router),
+# scored.csv (rebuilt by summarize.py), the label-audit sheet and the experiment outputs (exp_*).
+/outputs/*
+!/outputs/main_*/
+!/outputs/pilot_*/
+!/outputs/rq1/
+!/outputs/rq2_*/
+/outputs/*/features/
+/outputs/*/scored.csv
 .cache/
 hf_cache/
 wandb/

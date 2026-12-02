@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from fewerbits.data import read_manifest
+from fewerbits.data import assign_capability, read_manifest
 from fewerbits.scoring import clean_prediction, normalize_answer, score
 
 REFERENCE = "16bit"
@@ -23,7 +23,8 @@ def load_scored(cfg: dict) -> tuple[pd.DataFrame, dict]:
     """All precisions of one config as one long frame (one row per question x precision), plus metas.
 
     Scores are recomputed from raw predictions and the manifest's answers, so scoring fixes apply
-    without re-running inference. `image_id`, `fold` and `question` come from the manifest too.
+    without re-running inference. `image_id`, `fold` and `question` come from the manifest too, and
+    capabilities are relabelled with the current `assign_capability` rules.
     Without a manifest (e.g. outputs downloaded without data/), the scores stored at inference time
     are used and every question is its own bootstrap cluster.
     """
@@ -49,6 +50,10 @@ def load_scored(cfg: dict) -> tuple[pd.DataFrame, dict]:
             df["image_id"] = [manifest[u]["image_id"] for u in df.uid]
             df["fold"] = [manifest[u].get("fold") for u in df.uid]
             df["question"] = [manifest[u].get("question", "") for u in df.uid]
+            # Current labelling rules, not the label stored at build time (see assign_capability).
+            df["capability"] = [assign_capability(d, manifest[u].get("meta", {}),
+                                                  manifest[u].get("question", ""))
+                                for d, u in zip(df.dataset, df.uid)]
         else:
             df["image_id"] = df.uid
             df["fold"] = None

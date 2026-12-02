@@ -1,7 +1,7 @@
 # Running on NYU HPC (Cloud Bursting)
 
 - **Account:** `csci_ga_2271-2026fa`, 300 GPU hours. Coursework must not run on Torch.
-- **GPU partitions:** `c12m85-a100-1` (1 × A100 40 GB) and `c24m170-a100-2` (2 × A100, two models side by side). **CPU partition:** `n2c48m24` for setup and downloads.
+- **GPU partitions:** `c12m85-a100-1` (1 × A100 40 GB) and `c24m170-a100-2` (2 × A100, two models side by side). The main study ran on these. Also `g2-standard-12` (1 × L4 24 GB) and `g2-standard-24` (2 × L4), used for the side experiments. **CPU partition:** `n2c48m24` for setup and downloads.
 - **Models:** Qwen3-VL-8B (primary) and Qwen2.5-VL-7B (RQ1 comparison), with the same questions and settings.
 - **Question sets:**
 
