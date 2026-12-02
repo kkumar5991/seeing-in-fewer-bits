@@ -1,0 +1,8 @@
+# E2: nf4 with the vision tower kept in 16-bit (Qwen3-VL-8B).
+base: ../main.yaml
+
+quantization:
+  skip_modules: [visual]
+
+paths:
+  outputs_dir: outputs/exp_vision16_qwen3vl8b

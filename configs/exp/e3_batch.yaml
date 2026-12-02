@@ -1,0 +1,12 @@
+# E3: batched throughput benchmark (first 256 test-fold questions, Qwen3-VL-8B).
+base: ../main.yaml
+
+paths:
+  outputs_dir: outputs/exp_batch
+
+e3:
+  fold: test
+  n_questions: 256
+  batch_sizes: [1, 4, 8, 16]
+  precisions: [16bit, int8, nf4]
+  warmup_batches: 1
