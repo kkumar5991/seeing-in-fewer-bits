@@ -1,0 +1,18 @@
+Job 61959 (restart 9) on b-20-95 at Mon Dec  7 06:54:10 UTC 2026
+index, name, memory.total [MiB], driver_version
+0, NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+1, NVIDIA A100-SXM4-40GB, 40960 MiB, 610.43.02
+Traceback (most recent call last):
+  File "/scratch/mp7264/seeing-in-fewer-bits-main/scripts/exp/analyze_e2.py", line 314, in <module>
+    main()
+    ~~~~^^
+  File "/scratch/mp7264/seeing-in-fewer-bits-main/scripts/exp/analyze_e2.py", line 272, in main
+    deltas, comp, res = analyze_models(specs, n_boot=args.n_boot)
+                        ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/mp7264/seeing-in-fewer-bits-main/scripts/exp/analyze_e2.py", line 114, in analyze_models
+    df16, m16 = _load_precision_df(main_out, "16bit", "16bit", manifest)
+                ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/mp7264/seeing-in-fewer-bits-main/scripts/exp/analyze_e2.py", line 58, in _load_precision_df
+    df["score"] = [score(d, p, manifest[u]["answers"])
+                               ~~~~~~~~^^^
+KeyError: 'vqav2:133000009'
