@@ -12,11 +12,13 @@ nvidia-smi --query-gpu=name,memory.total --format=csv
 root="${MMVP_WORKDIR:-$HOME/mmvp-a100}"
 mkdir -p "$root"
 root="$(cd "$root" && pwd)"
-venv="${MMVP_VENV:-$root/venv}"
-if [[ ! -x "$venv/bin/python" ]]; then
-  python3 -m venv --system-site-packages "$venv"
+if [[ "${MMVP_KAGGLE:-0}" != 1 ]]; then
+  venv="${MMVP_VENV:-$root/venv}"
+  if [[ ! -x "$venv/bin/python" ]]; then
+    python3 -m venv --system-site-packages "$venv"
+  fi
+  source "$venv/bin/activate"
 fi
-source "$venv/bin/activate"
 python -m pip install -e . 'transformers==4.57.1' 'scikit-learn>=1.2'
 python - <<'GPU'
 import os
