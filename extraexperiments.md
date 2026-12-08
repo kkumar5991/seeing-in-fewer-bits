@@ -52,6 +52,10 @@ Allow an hour or so, and check your scratch quota first.
       pilot 100 e2c86655e97e3ac6a9f764ee1c78cf0bea17229d1565467b2daa1e724902d303
       ```
 
+- [ ] **Known mismatch (12/8):** Manav's rebuilt `data/main` (used for E2, E3 and the extra
+      benchmarks) shares 2,944 of the 2,984 questions; 40 VQAv2 questions differ. Comparisons with
+      the main run therefore use the 2,944 shared questions. New runs on the main set should still
+      pass the check below.
 - [ ] **If either value differs, stop** and lets discuss; don't run on a different set. The pilot
       is drawn with seeded shuffling from Hugging Face, so a different `datasets` version could
       change it, and with it the main set. Include the output of `pip show datasets` (inside the

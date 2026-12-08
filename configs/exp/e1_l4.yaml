@@ -1,0 +1,14 @@
+# E1: nf4 -> 16bit cascade on L4 (24 GB) vs offloaded L4 vs 2x L4, Qwen3-VL-8B test fold (598 questions).
+base: ../main.yaml
+
+paths:
+  outputs_dir: outputs/exp_e1
+
+e1:
+  fold: test
+  reference_dir: outputs/main_qwen3vl8b
+  router_dir: outputs/rq2_qwen3-vl-8b_nf4
+  offload_max_memory:
+    0: "14GiB"
+    cpu: "60GiB"
+  budgets: [0.1, 0.2, 0.3]

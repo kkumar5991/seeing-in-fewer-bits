@@ -1,0 +1,44 @@
+{
+  "precision": "int8",
+  "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "environment": {
+    "python": "3.14.10",
+    "torch": "2.15.0+cu132",
+    "transformers": "4.57.1",
+    "cuda": "13.2",
+    "bitsandbytes": "0.50.2",
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "gpu_total_mem_bytes": 42430300160
+  },
+  "load_time_s": 17.56901378500004,
+  "footprint_bytes": 10016977704,
+  "model_audit": {
+    "linear_counts": {
+      "vision": {
+        "Linear8bitLt": 116
+      },
+      "language": {
+        "Linear8bitLt": 252
+      },
+      "lm_head": {
+        "Linear": 1
+      }
+    },
+    "unquantized_linear": {
+      "lm_head": [
+        "lm_head"
+      ]
+    }
+  },
+  "status": "ok",
+  "batch_size": 1,
+  "n_questions": 256,
+  "total_time_s": 237.16128463100006,
+  "q_per_s": 1.0794341934785483,
+  "latency_s_per_q": 0.926411268089844,
+  "peak_mem_bytes": 10594680832,
+  "peak_mem_GiB": 9.8670654296875,
+  "accuracy_pct": 83.203125,
+  "identical_raw_pct_vs_bs1": 100.0,
+  "identical_norm_pct_vs_bs1": 100.0
+}

@@ -1,0 +1,17 @@
+# Computer Vision perception benchmarks: CV-Bench (2D/3D) + MMVP (CLIP-blind pairs).
+base: ../main.yaml
+
+paths:
+  data_dir: data/cv_vision
+  outputs_dir: outputs/exp_cv_vision_qwen3vl8b
+
+cv_vision:
+  seed: 0
+  cv_bench:
+    hf_path: nyu-visionx/CV-Bench
+    split: test
+    n: 600
+  mmvp:
+    hf_path: MMVP/MMVP
+    split: train
+    n: 300

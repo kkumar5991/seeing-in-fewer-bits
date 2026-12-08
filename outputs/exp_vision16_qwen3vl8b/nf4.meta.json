@@ -1,0 +1,261 @@
+{
+  "model_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "config": {
+    "model": {
+      "attn_implementation": "sdpa",
+      "id": "Qwen/Qwen3-VL-8B-Instruct",
+      "processor_kwargs": {
+        "min_pixels": 262144,
+        "max_pixels": 1048576
+      }
+    },
+    "quantization": {
+      "skip_modules": [
+        "visual"
+      ],
+      "nf4_double_quant": false
+    },
+    "generation": {
+      "prompt_suffix": "Answer the question using a single word or phrase.",
+      "max_new_tokens": 16,
+      "repetition_penalty": 1.0,
+      "warmup_steps": 2,
+      "flush_every": 25
+    },
+    "data": {
+      "builder": "scripts/build_main_set.py",
+      "seed": 0,
+      "exclude_manifests": [
+        "data/pilot/manifest.jsonl"
+      ],
+      "folds": {
+        "train": 0.6,
+        "val": 0.2,
+        "test": 0.2
+      },
+      "datasets": {
+        "textvqa": {
+          "hf_path": "lmms-lab-encoder/textvqa",
+          "split": "validation",
+          "max_per_image": 1,
+          "quotas": {
+            "text_reading": 1200
+          }
+        },
+        "vqav2": {
+          "hf_path": "lmms-lab-encoder/VQAv2",
+          "split": "validation",
+          "max_per_image": 1,
+          "quotas": {
+            "yes_no": 250,
+            "counting": 300,
+            "other": 350
+          }
+        },
+        "gqa": {
+          "hf_path": "lmms-lab-encoder/GQA",
+          "questions_config": "testdev_balanced_instructions",
+          "images_config": "testdev_balanced_images",
+          "split": "testdev",
+          "max_per_image": 3,
+          "quotas": {
+            "spatial_relational": 300,
+            "attribute": 300,
+            "existence": 100,
+            "category": 100,
+            "scene": 100
+          }
+        }
+      }
+    },
+    "paths": {
+      "data_dir": "data/main",
+      "outputs_dir": "outputs/exp_vision16_qwen3vl8b"
+    }
+  },
+  "environment": {
+    "python": "3.14.10",
+    "torch": "2.15.0+cu132",
+    "transformers": "4.57.1",
+    "cuda": "13.2",
+    "bitsandbytes": "0.50.2",
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "gpu_total_mem_bytes": 42430300160
+  },
+  "model": {
+    "precision": "nf4",
+    "compute_dtype": "torch.bfloat16",
+    "quantization_config": {
+      "quant_method": "bitsandbytes",
+      "_load_in_8bit": false,
+      "_load_in_4bit": true,
+      "llm_int8_threshold": 6.0,
+      "llm_int8_skip_modules": [
+        "lm_head",
+        "visual"
+      ],
+      "llm_int8_enable_fp32_cpu_offload": false,
+      "llm_int8_has_fp16_weight": false,
+      "bnb_4bit_quant_type": "nf4",
+      "bnb_4bit_use_double_quant": false,
+      "bnb_4bit_compute_dtype": "bfloat16",
+      "bnb_4bit_quant_storage": "uint8",
+      "load_in_4bit": true,
+      "load_in_8bit": false
+    },
+    "generation_config": {
+      "do_sample": true,
+      "temperature": 0.7,
+      "top_k": 20,
+      "top_p": 0.8,
+      "pad_token_id": 151643,
+      "bos_token_id": 151643,
+      "eos_token_id": [
+        151645,
+        151643
+      ],
+      "transformers_version": "4.57.1"
+    },
+    "feature_module": "model.language_model.norm",
+    "footprint_bytes": 7115596584,
+    "load_time_s": 152.531194266,
+    "load_peak_mem_bytes": 8145338368,
+    "linear_counts": {
+      "vision": {
+        "Linear": 116
+      },
+      "language": {
+        "Linear4bit": 252
+      },
+      "lm_head": {
+        "Linear": 1
+      }
+    },
+    "unquantized_linear": {
+      "vision": [
+        "model.visual.blocks.0.attn.qkv",
+        "model.visual.blocks.0.attn.proj",
+        "model.visual.blocks.0.mlp.linear_fc1",
+        "model.visual.blocks.0.mlp.linear_fc2",
+        "model.visual.blocks.1.attn.qkv",
+        "model.visual.blocks.1.attn.proj",
+        "model.visual.blocks.1.mlp.linear_fc1",
+        "model.visual.blocks.1.mlp.linear_fc2",
+        "model.visual.blocks.2.attn.qkv",
+        "model.visual.blocks.2.attn.proj",
+        "model.visual.blocks.2.mlp.linear_fc1",
+        "model.visual.blocks.2.mlp.linear_fc2",
+        "model.visual.blocks.3.attn.qkv",
+        "model.visual.blocks.3.attn.proj",
+        "model.visual.blocks.3.mlp.linear_fc1",
+        "model.visual.blocks.3.mlp.linear_fc2",
+        "model.visual.blocks.4.attn.qkv",
+        "model.visual.blocks.4.attn.proj",
+        "model.visual.blocks.4.mlp.linear_fc1",
+        "model.visual.blocks.4.mlp.linear_fc2",
+        "model.visual.blocks.5.attn.qkv",
+        "model.visual.blocks.5.attn.proj",
+        "model.visual.blocks.5.mlp.linear_fc1",
+        "model.visual.blocks.5.mlp.linear_fc2",
+        "model.visual.blocks.6.attn.qkv",
+        "model.visual.blocks.6.attn.proj",
+        "model.visual.blocks.6.mlp.linear_fc1",
+        "model.visual.blocks.6.mlp.linear_fc2",
+        "model.visual.blocks.7.attn.qkv",
+        "model.visual.blocks.7.attn.proj",
+        "model.visual.blocks.7.mlp.linear_fc1",
+        "model.visual.blocks.7.mlp.linear_fc2",
+        "model.visual.blocks.8.attn.qkv",
+        "model.visual.blocks.8.attn.proj",
+        "model.visual.blocks.8.mlp.linear_fc1",
+        "model.visual.blocks.8.mlp.linear_fc2",
+        "model.visual.blocks.9.attn.qkv",
+        "model.visual.blocks.9.attn.proj",
+        "model.visual.blocks.9.mlp.linear_fc1",
+        "model.visual.blocks.9.mlp.linear_fc2",
+        "model.visual.blocks.10.attn.qkv",
+        "model.visual.blocks.10.attn.proj",
+        "model.visual.blocks.10.mlp.linear_fc1",
+        "model.visual.blocks.10.mlp.linear_fc2",
+        "model.visual.blocks.11.attn.qkv",
+        "model.visual.blocks.11.attn.proj",
+        "model.visual.blocks.11.mlp.linear_fc1",
+        "model.visual.blocks.11.mlp.linear_fc2",
+        "model.visual.blocks.12.attn.qkv",
+        "model.visual.blocks.12.attn.proj",
+        "model.visual.blocks.12.mlp.linear_fc1",
+        "model.visual.blocks.12.mlp.linear_fc2",
+        "model.visual.blocks.13.attn.qkv",
+        "model.visual.blocks.13.attn.proj",
+        "model.visual.blocks.13.mlp.linear_fc1",
+        "model.visual.blocks.13.mlp.linear_fc2",
+        "model.visual.blocks.14.attn.qkv",
+        "model.visual.blocks.14.attn.proj",
+        "model.visual.blocks.14.mlp.linear_fc1",
+        "model.visual.blocks.14.mlp.linear_fc2",
+        "model.visual.blocks.15.attn.qkv",
+        "model.visual.blocks.15.attn.proj",
+        "model.visual.blocks.15.mlp.linear_fc1",
+        "model.visual.blocks.15.mlp.linear_fc2",
+        "model.visual.blocks.16.attn.qkv",
+        "model.visual.blocks.16.attn.proj",
+        "model.visual.blocks.16.mlp.linear_fc1",
+        "model.visual.blocks.16.mlp.linear_fc2",
+        "model.visual.blocks.17.attn.qkv",
+        "model.visual.blocks.17.attn.proj",
+        "model.visual.blocks.17.mlp.linear_fc1",
+        "model.visual.blocks.17.mlp.linear_fc2",
+        "model.visual.blocks.18.attn.qkv",
+        "model.visual.blocks.18.attn.proj",
+        "model.visual.blocks.18.mlp.linear_fc1",
+        "model.visual.blocks.18.mlp.linear_fc2",
+        "model.visual.blocks.19.attn.qkv",
+        "model.visual.blocks.19.attn.proj",
+        "model.visual.blocks.19.mlp.linear_fc1",
+        "model.visual.blocks.19.mlp.linear_fc2",
+        "model.visual.blocks.20.attn.qkv",
+        "model.visual.blocks.20.attn.proj",
+        "model.visual.blocks.20.mlp.linear_fc1",
+        "model.visual.blocks.20.mlp.linear_fc2",
+        "model.visual.blocks.21.attn.qkv",
+        "model.visual.blocks.21.attn.proj",
+        "model.visual.blocks.21.mlp.linear_fc1",
+        "model.visual.blocks.21.mlp.linear_fc2",
+        "model.visual.blocks.22.attn.qkv",
+        "model.visual.blocks.22.attn.proj",
+        "model.visual.blocks.22.mlp.linear_fc1",
+        "model.visual.blocks.22.mlp.linear_fc2",
+        "model.visual.blocks.23.attn.qkv",
+        "model.visual.blocks.23.attn.proj",
+        "model.visual.blocks.23.mlp.linear_fc1",
+        "model.visual.blocks.23.mlp.linear_fc2",
+        "model.visual.blocks.24.attn.qkv",
+        "model.visual.blocks.24.attn.proj",
+        "model.visual.blocks.24.mlp.linear_fc1",
+        "model.visual.blocks.24.mlp.linear_fc2",
+        "model.visual.blocks.25.attn.qkv",
+        "model.visual.blocks.25.attn.proj",
+        "model.visual.blocks.25.mlp.linear_fc1",
+        "model.visual.blocks.25.mlp.linear_fc2",
+        "model.visual.blocks.26.attn.qkv",
+        "model.visual.blocks.26.attn.proj",
+        "model.visual.blocks.26.mlp.linear_fc1",
+        "model.visual.blocks.26.mlp.linear_fc2",
+        "model.visual.merger.linear_fc1",
+        "model.visual.merger.linear_fc2",
+        "model.visual.deepstack_merger_list.0.linear_fc1",
+        "model.visual.deepstack_merger_list.0.linear_fc2",
+        "model.visual.deepstack_merger_list.1.linear_fc1",
+        "model.visual.deepstack_merger_list.1.linear_fc2",
+        "model.visual.deepstack_merger_list.2.linear_fc1",
+        "model.visual.deepstack_merger_list.2.linear_fc2"
+      ],
+      "lm_head": [
+        "lm_head"
+      ]
+    }
+  },
+  "inference_peak_mem_bytes": 7980733952,
+  "n_records": 2984,
+  "resumed_from": 0
+}

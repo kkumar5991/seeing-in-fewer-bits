@@ -1,0 +1,8 @@
+# E2: nf4 with the vision tower kept in 16-bit (Qwen2.5-VL-7B).
+base: ../main_qwen25vl7b.yaml
+
+quantization:
+  skip_modules: [visual]
+
+paths:
+  outputs_dir: outputs/exp_vision16_qwen25vl7b
