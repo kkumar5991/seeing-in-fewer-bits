@@ -119,7 +119,7 @@ def compute_cv_deltas(out_dir: Path, data_dir: Path, n_boot: int = 5000,
     rows = []
     for low_name, low_path in lows.items():
         low = load_run(Path(low_path), manifest)
-        p = ref.join(low[["score", "letter"]], rsuffix="_low", how="inner")
+        p = ref.join(low[["score", "letter"]].add_suffix("_low"), how="inner")
         p["delta"] = p.score - p.score_low
         p["answer_changed"] = p.letter != p.letter_low
         groups = [("all", "all", p)]

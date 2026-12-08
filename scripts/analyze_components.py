@@ -35,6 +35,8 @@ VARIANTS = {"nf4, vision at 16bit": "exp_vision16_{m}", "vision only 4-bit": "ex
 SETTINGS = ["nf4", *VARIANTS]
 # Categorical slots 2, 3, 5 of the reference palette; marker shape is the secondary encoding.
 STYLE = {"nf4": ("#f47230", "s"), "nf4, vision at 16bit": ("#00b894", "D"), "vision only 4-bit": ("#ee7fac", "^")}
+LEGEND = {"nf4": "all 4-bit (nf4)", "nf4, vision at 16bit": "language 4-bit, vision 16-bit",
+          "vision only 4-bit": "vision 4-bit, language 16-bit"}
 TEXT, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e4e4e4"
 DATASET_ORDER = ["all", "gqa", "vqav2", "textvqa"]
 DATASET_LABEL = {"all": "All", "gqa": "GQA", "vqav2": "VQAv2", "textvqa": "TextVQA"}
@@ -133,7 +135,7 @@ def plot(t: pd.DataFrame, path: Path, rows: list[tuple[str, str]] | None, title:
     axes[0][0].set_yticklabels([f"{label(*k)}  (n={n_by[k]})" for k in keys])
     axes[0][0].invert_yaxis()
     h, lab = axes[0][0].get_legend_handles_labels()
-    fig.legend(h, lab, loc="outside lower center", ncol=len(lab), frameon=False)
+    fig.legend(h, [LEGEND.get(x, x) for x in lab], loc="outside lower center", ncol=len(lab), frameon=False)
     fig.suptitle(title, x=0.01, ha="left", fontsize=11, color=TEXT)
     fig.savefig(path.with_suffix(".png"), dpi=200)
     fig.savefig(path.with_suffix(".pdf"))

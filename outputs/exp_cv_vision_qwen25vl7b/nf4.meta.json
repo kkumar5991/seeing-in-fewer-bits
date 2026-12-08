@@ -1,0 +1,148 @@
+{
+  "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+  "config": {
+    "model": {
+      "attn_implementation": "sdpa",
+      "id": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "processor_kwargs": {
+        "min_pixels": 200704,
+        "max_pixels": 802816
+      }
+    },
+    "quantization": {
+      "skip_modules": null,
+      "nf4_double_quant": false
+    },
+    "generation": {
+      "prompt_suffix": "Answer the question using a single word or phrase.",
+      "max_new_tokens": 16,
+      "repetition_penalty": 1.0,
+      "warmup_steps": 2,
+      "flush_every": 25
+    },
+    "data": {
+      "builder": "scripts/build_main_set.py",
+      "seed": 0,
+      "exclude_manifests": [
+        "data/pilot/manifest.jsonl"
+      ],
+      "folds": {
+        "train": 0.6,
+        "val": 0.2,
+        "test": 0.2
+      },
+      "datasets": {
+        "textvqa": {
+          "hf_path": "lmms-lab-encoder/textvqa",
+          "split": "validation",
+          "max_per_image": 1,
+          "quotas": {
+            "text_reading": 1200
+          }
+        },
+        "vqav2": {
+          "hf_path": "lmms-lab-encoder/VQAv2",
+          "split": "validation",
+          "max_per_image": 1,
+          "quotas": {
+            "yes_no": 250,
+            "counting": 300,
+            "other": 350
+          }
+        },
+        "gqa": {
+          "hf_path": "lmms-lab-encoder/GQA",
+          "questions_config": "testdev_balanced_instructions",
+          "images_config": "testdev_balanced_images",
+          "split": "testdev",
+          "max_per_image": 3,
+          "quotas": {
+            "spatial_relational": 300,
+            "attribute": 300,
+            "existence": 100,
+            "category": 100,
+            "scene": 100
+          }
+        }
+      }
+    },
+    "paths": {
+      "data_dir": "data/cv_vision",
+      "outputs_dir": "outputs/exp_cv_vision_qwen25vl7b"
+    },
+    "cv_vision": {
+      "seed": 0,
+      "cv_bench": {
+        "hf_path": "nyu-visionx/CV-Bench",
+        "split": "test",
+        "n": 600
+      },
+      "mmvp": {
+        "hf_path": "MMVP/MMVP",
+        "split": "train",
+        "n": 300
+      }
+    }
+  },
+  "environment": {
+    "python": "3.14.10",
+    "torch": "2.15.0+cu132",
+    "transformers": "4.57.1",
+    "cuda": "13.2",
+    "gpu": "NVIDIA A100-SXM4-40GB",
+    "gpu_total_mem_bytes": 42430300160
+  },
+  "model": {
+    "precision": "nf4",
+    "compute_dtype": "torch.bfloat16",
+    "quantization_config": {
+      "quant_method": "bitsandbytes",
+      "_load_in_8bit": false,
+      "_load_in_4bit": true,
+      "llm_int8_threshold": 6.0,
+      "llm_int8_skip_modules": null,
+      "llm_int8_enable_fp32_cpu_offload": false,
+      "llm_int8_has_fp16_weight": false,
+      "bnb_4bit_quant_type": "nf4",
+      "bnb_4bit_use_double_quant": false,
+      "bnb_4bit_compute_dtype": "bfloat16",
+      "bnb_4bit_quant_storage": "uint8",
+      "load_in_4bit": true,
+      "load_in_8bit": false
+    },
+    "generation_config": {
+      "do_sample": true,
+      "temperature": 1e-06,
+      "repetition_penalty": 1.05,
+      "pad_token_id": 151643,
+      "bos_token_id": 151643,
+      "eos_token_id": [
+        151645,
+        151643
+      ],
+      "transformers_version": "4.57.1"
+    },
+    "feature_module": "model.language_model.norm",
+    "footprint_bytes": 5784614224,
+    "load_time_s": 190.789903732,
+    "load_peak_mem_bytes": 7747169280,
+    "linear_counts": {
+      "vision": {
+        "Linear4bit": 162
+      },
+      "language": {
+        "Linear4bit": 196
+      },
+      "lm_head": {
+        "Linear": 1
+      }
+    },
+    "unquantized_linear": {
+      "lm_head": [
+        "lm_head"
+      ]
+    }
+  },
+  "inference_peak_mem_bytes": 6600037888,
+  "n_records": 900
+}
