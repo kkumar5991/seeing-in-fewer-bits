@@ -1,0 +1,18 @@
+# Stress-test benchmarks where 4-bit quantization vs 16-bit shows larger gaps:
+# ChartQA (dense OCR / chart reading) + HallusionBench (visual grounding vs language priors).
+base: ../main.yaml
+
+paths:
+  data_dir: data/stress
+  outputs_dir: outputs/exp_stress_qwen3vl8b
+
+stress:
+  seed: 0
+  chartqa:
+    hf_path: HuggingFaceM4/ChartQA
+    split: test
+    n: 500
+  hallusion:
+    hf_path: lmms-lab/HallusionBench
+    split: image
+    n: 500
