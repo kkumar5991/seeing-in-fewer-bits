@@ -10,6 +10,7 @@ import argparse
 import csv
 import io
 import random
+import shutil
 from pathlib import Path
 
 from datasets import Image, load_dataset
@@ -28,6 +29,12 @@ def _save_raw(img_obj, path_stem: Path) -> str:
         path = path_stem.with_suffix(f".{ext}")
         if not path.exists():
             path.write_bytes(data)
+        return str(path.relative_to(path.parent.parent))
+    if isinstance(img_obj, dict) and img_obj.get("path"):
+        src = Path(img_obj["path"])
+        path = path_stem.with_suffix(src.suffix or ".png")
+        if not path.exists():
+            shutil.copy2(src, path)
         return str(path.relative_to(path.parent.parent))
     path = path_stem.with_suffix(".png")
     if not path.exists():
@@ -74,7 +81,10 @@ def build_mmvp(cfg: dict, img_dir: Path, seed: int) -> list[dict]:
     out = []
     for i in indices:
         row = ds[i]
-        meta = q_by_idx.get(i + 1) or q_by_idx.get(i) or row
+        img_path = row["image"].get("path") if isinstance(row["image"], dict) else None
+        stem = Path(img_path).stem if img_path else ""
+        q_idx = int(stem) if stem.isdigit() else (i + 1)
+        meta = q_by_idx.get(q_idx) or q_by_idx.get(i + 1) or row
         q_text = meta.get("Question") or meta.get("question", "")
         opts = meta.get("Options") or meta.get("options", "")
         ans = meta.get("Correct Answer") or meta.get("answer") or meta.get("Answer", "")
