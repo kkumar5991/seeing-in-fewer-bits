@@ -31,6 +31,7 @@ src/fewerbits/
 scripts/
   build_pilot_set.py      sample questions once; save original image bytes + manifest.jsonl
   build_main_set.py       main set from full splits: per-capability quotas + folds -> data/main/
+  restore_set.py          restore a set's images from its manifest (same questions, no resampling)
   run_inference.py        one precision per process -> outputs/<precision>.jsonl + .meta.json
                           + features/<precision>/shard_*.npz
   summarize.py            per-dataset/capability scores, paired deltas with bootstrap CIs, resources
