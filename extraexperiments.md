@@ -69,26 +69,21 @@ TextVQA +1.0 [+0.2, +1.9]; see `outputs/components/components.md`). Tonight's ru
 more sides. `git pull` first: the configs are new, and `scripts/exp/analyze_cv_vision.py` was fixed
 (MMVP's nf4 drop was mostly a scoring artifact: +2.0 per question, +4.7 per pair, not +6.0).
 
-- [ ] **R1. Reverse test: only the vision tower at nf4** (language model at 16-bit), main set, both models,
-      2 × A100, ~20 min:
+**All of R1 + R2 in one go** (`HPC/exp/headline_runs.txt`; builds `data/cv_vision` first if missing,
+then checks the quantized layers and runs the analyses):
 
-      ```bash
-      CONFIGS="configs/exp/visiononly4_qwen3vl8b.yaml configs/exp/visiononly4_qwen25vl7b.yaml" PRECISIONS=nf4 \
-        sbatch --job-name=cv-vis4 --time=01:00:00 HPC/run_2gpu.sbatch
-      ```
+```bash
+bash HPC/exp/submit_headline.sh            # one job, 2 x A100, ~30 min
+bash HPC/exp/submit_headline.sh --split    # or: six 1-GPU jobs queued at once + an analysis job
+```
 
-      Check `outputs/exp_visiononly4_*/nf4.meta.json`: `linear_counts.language` must be plain `Linear` and
-      `linear_counts.vision` must be `Linear4bit`. If the language layers were quantized too, stop and say so.
-- [ ] **R2. MMVP + CV-Bench with the vision tower at 16-bit**, and the same benchmarks on Qwen2.5-VL-7B,
-      1 × A100, ~10 min each (needs `data/cv_vision` from `HPC/exp/cv_vision_prepare.sbatch`):
+Other partitions and a quick check are in the header of `HPC/exp/submit_headline.sh`.
 
-      ```bash
-      CONFIG=configs/exp/cv_vision16_qwen3vl8b.yaml  sbatch HPC/exp/cv_vision_nf4.sbatch
-      CONFIG=configs/exp/cv_vision_qwen25vl7b.yaml   sbatch HPC/exp/cv_vision_16bit.sbatch
-      CONFIG=configs/exp/cv_vision_qwen25vl7b.yaml   sbatch HPC/exp/cv_vision_nf4.sbatch
-      CONFIG=configs/exp/cv_vision16_qwen25vl7b.yaml sbatch HPC/exp/cv_vision_nf4.sbatch
-      ```
-
+- [ ] **R1. Reverse test: only the vision tower at nf4** (language model at 16-bit), main set, both models.
+      `scripts/exp/check_quantized_layers.py` (run automatically) must show `language=16bit` for
+      `outputs/exp_visiononly4_*`; if it says WRONG, the language layers were quantized too: don't use them.
+- [ ] **R2. MMVP + CV-Bench with the vision tower at 16-bit** (Qwen3-VL-8B), and all three settings on
+      Qwen2.5-VL-7B.
 - [ ] **R3. New datasets** (optional, if someone has one ready): pick tasks the headline predicts will be
       hit (fine-grained perception, paired/adversarial images, small text). Run 16bit, nf4 and nf4 with
       `skip_modules: [visual]` on the same questions. Sanity check before reporting: if many answers

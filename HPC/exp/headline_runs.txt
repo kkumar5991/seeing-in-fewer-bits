@@ -1,0 +1,14 @@
+# Headline runs (extraexperiments.md, R1 + R2). One run per line: script, config, precision.
+# Longest first, so a 2-GPU job balances its two queues. Read by headline.sbatch (one job, a queue
+# over its GPUs) and by submit_headline.sh --split (one 1-GPU job per line). A finished run is
+# skipped in seconds, so resubmitting after a failure only redoes what is missing.
+#
+# R1: only the vision tower at nf4 (language model 16-bit), main set (2,984 questions each).
+scripts/run_inference.py      configs/exp/visiononly4_qwen3vl8b.yaml    nf4
+scripts/run_inference.py      configs/exp/visiononly4_qwen25vl7b.yaml   nf4
+# R2: CV-Bench + MMVP (900 questions each). Qwen2.5-VL-7B at all three settings; Qwen3-VL-8B's
+# 16bit and nf4 runs already exist (outputs/exp_cv_vision_qwen3vl8b/), so only its vision-at-16bit run.
+scripts/exp/run_cv_vision.py  configs/exp/cv_vision_qwen25vl7b.yaml     16bit
+scripts/exp/run_cv_vision.py  configs/exp/cv_vision_qwen25vl7b.yaml     nf4
+scripts/exp/run_cv_vision.py  configs/exp/cv_vision16_qwen3vl8b.yaml    nf4
+scripts/exp/run_cv_vision.py  configs/exp/cv_vision16_qwen25vl7b.yaml   nf4
