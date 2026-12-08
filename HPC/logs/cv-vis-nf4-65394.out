@@ -1,0 +1,46 @@
+[cv_vision/nf4] 0 done, 900 to run
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:39<01:58, 39.47s/it]Loading checkpoint shards:  50%|█████     | 2/4 [01:18<01:18, 39.45s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [02:00<00:40, 40.29s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:21<00:00, 32.91s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:21<00:00, 35.45s/it]
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+/ext3/miniforge3/lib/python3.14/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/ext3/miniforge3/lib/python3.14/site-packages/bitsandbytes/backends/cuda/ops.py:957: UserWarning: inner dimension (4304) is not aligned for fast kernel with blocksize=64, falling back to slower implementation.
+  warn(
+[cv_vision/nf4] 25/900 pred='B'
+[cv_vision/nf4] 50/900 pred='A'
+[cv_vision/nf4] 75/900 pred='(A) lamp'
+[cv_vision/nf4] 100/900 pred='(B) lamp'
+[cv_vision/nf4] 125/900 pred='(E) 2'
+[cv_vision/nf4] 150/900 pred='A'
+[cv_vision/nf4] 175/900 pred='A'
+[cv_vision/nf4] 200/900 pred='(B) books'
+[cv_vision/nf4] 225/900 pred='C'
+[cv_vision/nf4] 250/900 pred='(B) car'
+[cv_vision/nf4] 275/900 pred='B'
+[cv_vision/nf4] 300/900 pred='(D) 1'
+[cv_vision/nf4] 325/900 pred='(B) table'
+[cv_vision/nf4] 350/900 pred='B'
+[cv_vision/nf4] 375/900 pred='(B) clothes'
+[cv_vision/nf4] 400/900 pred='A'
+[cv_vision/nf4] 425/900 pred='F'
+[cv_vision/nf4] 450/900 pred='(B) below'
+[cv_vision/nf4] 475/900 pred='C'
+[cv_vision/nf4] 500/900 pred='(A) left'
+[cv_vision/nf4] 525/900 pred='(D) 2'
+[cv_vision/nf4] 550/900 pred='(B) chair'
+[cv_vision/nf4] 575/900 pred='(C) 1'
+[cv_vision/nf4] 600/900 pred='(A) above'
+[cv_vision/nf4] 625/900 pred='(a) Looking down from above'
+[cv_vision/nf4] 650/900 pred='(b) No'
+[cv_vision/nf4] 675/900 pred='(a) On a dish'
+[cv_vision/nf4] 700/900 pred='(a) Yes'
+[cv_vision/nf4] 725/900 pred='(a) Yes'
+[cv_vision/nf4] 750/900 pred='(b) No'
+[cv_vision/nf4] 775/900 pred='(a) Yes'
+[cv_vision/nf4] 800/900 pred='(b) Sitting'
+[cv_vision/nf4] 825/900 pred='(b) No'
+[cv_vision/nf4] 850/900 pred='(b) Sitting'
+[cv_vision/nf4] 875/900 pred='b'
+[cv_vision/nf4] 900/900 pred='(a) Grass'
+Wrote outputs/exp_cv_vision_qwen3vl8b/nf4.jsonl and outputs/exp_cv_vision_qwen3vl8b/nf4.meta.json
+Done at Tue Dec  8 06:46:11 UTC 2026

@@ -1,0 +1,44 @@
+[cv_vision/16bit] 0 done, 900 to run
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:34<01:44, 34.86s/it]Loading checkpoint shards:  50%|█████     | 2/4 [01:07<01:06, 33.31s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [01:40<00:33, 33.28s/it]Loading checkpoint shards: 100%|██████████| 4/4 [01:58<00:00, 27.23s/it]Loading checkpoint shards: 100%|██████████| 4/4 [01:58<00:00, 29.57s/it]
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+/ext3/miniforge3/lib/python3.14/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+[cv_vision/16bit] 25/900 pred='(B) 1'
+[cv_vision/16bit] 50/900 pred='(A) 1'
+[cv_vision/16bit] 75/900 pred='(A) lamp'
+[cv_vision/16bit] 100/900 pred='(B) lamp'
+[cv_vision/16bit] 125/900 pred='(E) 2'
+[cv_vision/16bit] 150/900 pred='A'
+[cv_vision/16bit] 175/900 pred='(A) left'
+[cv_vision/16bit] 200/900 pred='(B) books'
+[cv_vision/16bit] 225/900 pred='(C) 2'
+[cv_vision/16bit] 250/900 pred='(B) car'
+[cv_vision/16bit] 275/900 pred='(B) 1'
+[cv_vision/16bit] 300/900 pred='(D) 1'
+[cv_vision/16bit] 325/900 pred='(B) table'
+[cv_vision/16bit] 350/900 pred='(B) car'
+[cv_vision/16bit] 375/900 pred='(B) clothes'
+[cv_vision/16bit] 400/900 pred='(A) pedestrian'
+[cv_vision/16bit] 425/900 pred='(E) 3'
+[cv_vision/16bit] 450/900 pred='(B) below'
+[cv_vision/16bit] 475/900 pred='(C) 2'
+[cv_vision/16bit] 500/900 pred='(A) left'
+[cv_vision/16bit] 525/900 pred='(D) 2'
+[cv_vision/16bit] 550/900 pred='(B) chair'
+[cv_vision/16bit] 575/900 pred='(C) 1'
+[cv_vision/16bit] 600/900 pred='(A) above'
+[cv_vision/16bit] 625/900 pred='(a) Looking down from above'
+[cv_vision/16bit] 650/900 pred='(b) No'
+[cv_vision/16bit] 675/900 pred='(a) On a dish'
+[cv_vision/16bit] 700/900 pred='(a) Yes'
+[cv_vision/16bit] 725/900 pred='(a) Yes'
+[cv_vision/16bit] 750/900 pred='(b) No'
+[cv_vision/16bit] 775/900 pred='(a) Yes'
+[cv_vision/16bit] 800/900 pred='(b) Sitting'
+[cv_vision/16bit] 825/900 pred='(b) No'
+[cv_vision/16bit] 850/900 pred='(b) Sitting'
+[cv_vision/16bit] 875/900 pred='b'
+[cv_vision/16bit] 900/900 pred='(a) Grass'
+Wrote outputs/exp_cv_vision_qwen3vl8b/16bit.jsonl and outputs/exp_cv_vision_qwen3vl8b/16bit.meta.json
+Done at Tue Dec  8 06:44:48 UTC 2026
