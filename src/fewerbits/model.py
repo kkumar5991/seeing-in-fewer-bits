@@ -8,6 +8,7 @@ forward hook so generation itself is unchanged.
 
 from __future__ import annotations
 
+import os
 import time
 from collections import Counter, defaultdict
 from collections.abc import Iterable
@@ -122,6 +123,9 @@ class VQAModel:
             raise RuntimeError("bitsandbytes int8/nf4 inference requires a CUDA GPU")
         self.precision = precision
         self.dtype = reference_dtype()
+        kaggle_t4 = os.getenv("MMVP_KAGGLE") == "1" and "T4" in torch.cuda.get_device_name(0)
+        if kaggle_t4:
+            self.dtype = torch.float16
         self.prompt_suffix = prompt_suffix
         self.max_new_tokens = max_new_tokens
         self.repetition_penalty = repetition_penalty
@@ -138,7 +142,8 @@ class VQAModel:
             quantization_config=self.qconfig,
             attn_implementation=attn_implementation,
             # Pin to one device: CPU offload would silently distort memory/latency numbers.
-            device_map={"": self.device.index if self.device.type == "cuda" else "cpu"},
+            device_map="balanced" if kaggle_t4 and precision == "16bit" else
+                       {"": self.device.index if self.device.type == "cuda" else "cpu"},
         ).eval()
         self.load_time_s = time.perf_counter() - t0
         self.load_peak_mem_bytes = (

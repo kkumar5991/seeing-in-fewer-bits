@@ -2,7 +2,9 @@
 # From your checkout on the A100 VM: bash scripts/exp/run_mmvp_a100.sh
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
+if [[ "${MMVP_KAGGLE:-0}" != 1 ]]; then
+  export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
+fi
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-4}"
 export PYTHONUNBUFFERED=1
 nvidia-smi --query-gpu=name,memory.total --format=csv
@@ -10,12 +12,29 @@ nvidia-smi --query-gpu=name,memory.total --format=csv
 root="${MMVP_WORKDIR:-$HOME/mmvp-a100}"
 mkdir -p "$root"
 root="$(cd "$root" && pwd)"
-if [[ ! -x "$root/venv/bin/python" ]]; then
-  python3 -m venv --system-site-packages "$root/venv"
+venv="${MMVP_VENV:-$root/venv}"
+if [[ ! -x "$venv/bin/python" ]]; then
+  python3 -m venv --system-site-packages "$venv"
 fi
-source "$root/venv/bin/activate"
+source "$venv/bin/activate"
 python -m pip install -e . 'transformers==4.57.1' 'scikit-learn>=1.2'
-python -c 'import torch; assert torch.cuda.is_available(), "PyTorch cannot see CUDA"; name=torch.cuda.get_device_name(0); print("Inference GPU:", name); assert "A100" in name and torch.cuda.is_bf16_supported(), "Expected a CUDA A100 with BF16 support"'
+python - <<'GPU'
+import os
+import torch
+
+if not torch.cuda.is_available():
+    raise SystemExit("PyTorch cannot see CUDA.")
+names = [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
+print("Inference GPUs:", names)
+if os.getenv("MMVP_KAGGLE") == "1":
+    pair = len(names) == 2 and all("T4" in name for name in names)
+    large = (torch.cuda.get_device_capability(0)[0] >= 8 and
+             torch.cuda.get_device_properties(0).total_memory >= 21 * 1024**3)
+    if not (large or pair):
+        raise SystemExit("Select an A100, L4, or T4 x2.")
+elif "A100" not in names[0]:
+    raise SystemExit("Expected an A100.")
+GPU
 
 run="$(mktemp -d "$root/run-XXXXXXXX")"
 git rev-parse HEAD > "$run/revision.txt"
@@ -124,7 +143,7 @@ def infer(precision):
     subprocess.run([sys.executable, "-u", "scripts/exp/run_cv_vision.py",
                     "--config", str(cfg_path), "--precision", precision], check=True)
     meta = json.loads((pred / f"{precision}.meta.json").read_text())
-    if "A100" not in meta["environment"]["gpu"]:
+    if os.getenv("MMVP_KAGGLE") != "1" and "A100" not in meta["environment"]["gpu"]:
         raise ValueError(f"Wrong GPU for {precision}")
     answers = pd.DataFrame(read_manifest(pred / f"{precision}.jsonl")).set_index("uid")
     if len(answers) != 300 or set(answers.index) != {r["uid"] for r in rows}:
@@ -138,27 +157,36 @@ decisions = pd.DataFrame({"router_probability": scores}, index=nf4.index)
 decisions = decisions.sort_values(["router_probability", "uid"], ascending=[False, True])
 for pct in (10, 20, 30):
     decisions[f"route_{pct}"] = np.arange(len(decisions)) < len(decisions) * pct // 100
-decisions.to_csv(run / "decisions_before_bf16.csv")
+decisions.to_csv(run / ("decisions_before_reference.csv" if os.getenv("MMVP_KAGGLE") == "1" else "decisions_before_bf16.csv"))
 
 # Serve the routed batch first. The rest of the BF16 pass measures the full comparator.
 by_uid = {r["uid"]: r for r in rows}
 write_manifest([by_uid[uid] for uid in decisions.index], data / "manifest.jsonl")
 bf16 = infer("16bit")
+reference_meta = json.loads((pred / "16bit.meta.json").read_text())
+gpu = reference_meta["environment"]["gpu"]
+dtype = reference_meta["model"]["compute_dtype"].split(".")[-1]
+reference = {"bfloat16": "BF16", "float16": "FP16"}[dtype]
 decisions["nf4_correct"] = nf4.score
 decisions["bf16_correct"] = bf16.score
 summary = []
 for name, route in [("Always NF4", np.zeros(300, dtype=bool)),
                     *[(f"Router {p}%", decisions[f"route_{p}"].to_numpy()) for p in (10, 20, 30)],
-                    ("Always BF16", np.ones(300, dtype=bool))]:
+                    (f"Always {reference}", np.ones(300, dtype=bool))]:
     correct = np.where(route, decisions.bf16_correct, decisions.nf4_correct)
     acc = 100 * correct.mean()
     summary.append(dict(policy=name, bf16_questions=int(route.sum()), correct=int(correct.sum()),
                         accuracy_pct=acc, pp_vs_nf4=acc-100*nf4.score.mean(),
                         pp_vs_bf16=acc-100*bf16.score.mean()))
 summary = pd.DataFrame(summary)
+if reference != "BF16":
+    summary.rename(columns={"bf16_questions": "fp16_questions", "pp_vs_bf16": "pp_vs_fp16"}, inplace=True)
+    decisions.rename(columns={"bf16_correct": "fp16_correct"}, inplace=True)
+summary["gpu"] = gpu
+summary["reference_dtype"] = dtype
 decisions.to_csv(run / "per_question.csv")
 summary.to_csv(run / "summary.csv", index=False)
-print("\nFresh A100 results (300 questions; percentage-point differences):")
+print(f"\nFresh {gpu} results (300 questions; percentage-point differences):")
 print(summary.round(2).to_string(index=False))
 print("Saved:", run / "summary.csv")
 PY
