@@ -39,6 +39,8 @@ scripts/
   train_router.py         RQ2: nf4 -> 16bit sensitivity router, feature ablation, routing vs
                           baselines on the test fold -> outputs/rq2_<model>_nf4/
   label_audit.py          sample questions per capability label for hand-checking; summarize marks
+  analyze_components.py   which component's quantization causes the nf4 loss (vision tower vs
+                          language model), per capability -> outputs/components/
   run_pilot.sh            all of the above
 tests/                    scoring, confidence, feature-store, config, sampling, results, routing, label tests (CPU only)
 HPC/                      NYU HPC: env setup, Slurm jobs (1-GPU and 2-GPU)

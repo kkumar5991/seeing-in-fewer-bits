@@ -61,6 +61,43 @@ Allow an hour or so, and check your scratch quota first.
       change it, and with it the main set. Include the output of `pip show datasets` (inside the
       environment) when you report it.
 
+## Tonight (12/8): headline runs
+
+**Headline:** under nf4, the measurable loss comes from quantizing the **vision tower**. Keeping it at
+16-bit recovers it (E2: Qwen3-VL-8B +1.0 pt overall [+0.3, +1.7], GQA attribute +3.0; Qwen2.5-VL-7B
+TextVQA +1.0 [+0.2, +1.9]; see `outputs/components/components.md`). Tonight's runs test it from two
+more sides. `git pull` first: the configs are new, and `scripts/exp/analyze_cv_vision.py` was fixed
+(MMVP's nf4 drop was mostly a scoring artifact: +2.0 per question, +4.7 per pair, not +6.0).
+
+- [ ] **R1. Reverse test: only the vision tower at nf4** (language model at 16-bit), main set, both models,
+      2 × A100, ~20 min:
+
+      ```bash
+      CONFIGS="configs/exp/visiononly4_qwen3vl8b.yaml configs/exp/visiononly4_qwen25vl7b.yaml" PRECISIONS=nf4 \
+        sbatch --job-name=cv-vis4 --time=01:00:00 HPC/run_2gpu.sbatch
+      ```
+
+      Check `outputs/exp_visiononly4_*/nf4.meta.json`: `linear_counts.language` must be plain `Linear` and
+      `linear_counts.vision` must be `Linear4bit`. If the language layers were quantized too, stop and say so.
+- [ ] **R2. MMVP + CV-Bench with the vision tower at 16-bit**, and the same benchmarks on Qwen2.5-VL-7B,
+      1 × A100, ~10 min each (needs `data/cv_vision` from `HPC/exp/cv_vision_prepare.sbatch`):
+
+      ```bash
+      CONFIG=configs/exp/cv_vision16_qwen3vl8b.yaml  sbatch HPC/exp/cv_vision_nf4.sbatch
+      CONFIG=configs/exp/cv_vision_qwen25vl7b.yaml   sbatch HPC/exp/cv_vision_16bit.sbatch
+      CONFIG=configs/exp/cv_vision_qwen25vl7b.yaml   sbatch HPC/exp/cv_vision_nf4.sbatch
+      CONFIG=configs/exp/cv_vision16_qwen25vl7b.yaml sbatch HPC/exp/cv_vision_nf4.sbatch
+      ```
+
+- [ ] **R3. New datasets** (optional, if someone has one ready): pick tasks the headline predicts will be
+      hit (fine-grained perception, paired/adversarial images, small text). Run 16bit, nf4 and nf4 with
+      `skip_modules: [visual]` on the same questions. Sanity check before reporting: if many answers
+      "change" while accuracy doesn't move, the answer parsing is broken (that is what hid MMVP's and
+      CV-Bench's scoring bugs).
+- [ ] **Hand-off:** push the `outputs/exp_*` folders to your branch by early morning (no `features/`, no
+      `HPC/logs/`; both are git-ignored, so don't force-add them). Kishlay's side runs
+      `scripts/analyze_components.py` and `scripts/exp/analyze_cv_vision.py --variant ...` on them.
+
 ## Results from the main run
 
 The main-run results are in the repo (`git pull`): per-question answers and timings in

@@ -120,7 +120,8 @@ def main() -> None:
                 "dataset": rec["dataset"],
                 "capability": rec["capability"],
                 **res,
-                "score": score_mcq(res["raw_prediction"], rec["answers"], rec.get("choices")),
+                "score": score_mcq(res["raw_prediction"], rec["answers"], rec.get("choices"),
+                                   rec.get("question", "")),
             })
             if len(rows) >= flush_every:
                 flush()

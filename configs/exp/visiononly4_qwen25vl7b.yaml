@@ -1,0 +1,9 @@
+# Reverse of E2: only the vision tower at nf4, language model kept at 16-bit (Qwen2.5-VL-7B).
+# Run with --precision nf4. Check nf4.meta.json: linear_counts.language must be plain Linear.
+base: ../main_qwen25vl7b.yaml
+
+quantization:
+  skip_modules: [language_model]
+
+paths:
+  outputs_dir: outputs/exp_visiononly4_qwen25vl7b

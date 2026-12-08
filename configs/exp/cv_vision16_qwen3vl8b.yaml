@@ -1,0 +1,8 @@
+# CV-Bench + MMVP with the vision tower kept at 16-bit (nf4 elsewhere), Qwen3-VL-8B.
+base: cv_vision_qwen3vl8b.yaml
+
+quantization:
+  skip_modules: [visual]
+
+paths:
+  outputs_dir: outputs/exp_cv_vision16_qwen3vl8b

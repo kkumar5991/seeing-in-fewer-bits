@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "exp"))
 
 import analyze_cv_vision  # noqa: E402
-from analyze_cv_vision import extract_choice_letter, score_mcq  # noqa: E402
+from analyze_cv_vision import extract_choice_letter, mmvp_question_index, score_mcq  # noqa: E402
 
 
 def test_mcq_scoring():
@@ -17,6 +17,20 @@ def test_mcq_scoring():
     assert score_mcq("B", ["(B)"], ["right", "left"]) == 1.0
     assert score_mcq("left", ["(B)"], ["right", "left"]) == 1.0
     assert score_mcq("(A)", ["(B)"], ["right", "left"]) == 0.0
+    # CV-Bench count questions have up to six options.
+    assert score_mcq("(E) 2", ["(E)"], ["4", "5", "8", "0", "2", "7"]) == 1.0
+    assert score_mcq("2", ["(E)"], ["4", "5", "8", "0", "2", "7"]) == 1.0
+    # MMVP: options only in the question text; a bare text answer maps to its letter.
+    q = "Are the butterfly's wings closer to being open or closed?\n(a) Open (b) Closed"
+    assert score_mcq("Open", ["(a)"], [], q) == 1.0
+    assert score_mcq("(b) Closed", ["(a)"], [], q) == 0.0
+    assert score_mcq("Closed", ["(a)"], [], q) == 0.0
+
+
+def test_mmvp_question_index_follows_file_name_order():
+    # Dataset rows are "1.jpg", "10.jpg", "100.jpg", "101.jpg", ...
+    assert [mmvp_question_index({"uid": f"mmvp:{r}"}) for r in range(4)] == [1, 10, 100, 101]
+    assert mmvp_question_index({"uid": "mmvp:0", "q_idx": 7}) == 7
 
 
 def test_analyze_cv_vision_tables(tmp_path):
@@ -44,5 +58,5 @@ def test_analyze_cv_vision_tables(tmp_path):
     df = analyze_cv_vision.compute_cv_deltas(out, data, n_boot=100)
     all_row = df[df["dataset"] == "all"].iloc[0]
     assert all_row["acc_16bit_pct"] == pytest.approx(100.0)
-    assert all_row["acc_nf4_pct"] == pytest.approx(50.0)
+    assert all_row["acc_low_pct"] == pytest.approx(50.0)
     assert all_row["delta_pts"] == pytest.approx(50.0)

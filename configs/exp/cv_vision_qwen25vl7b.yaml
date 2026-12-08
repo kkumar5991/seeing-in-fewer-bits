@@ -1,0 +1,5 @@
+# CV-Bench + MMVP on Qwen2.5-VL-7B (same questions as cv_vision_qwen3vl8b.yaml).
+base: [cv_vision_qwen3vl8b.yaml, ../models/qwen25vl7b.yaml]
+
+paths:
+  outputs_dir: outputs/exp_cv_vision_qwen25vl7b

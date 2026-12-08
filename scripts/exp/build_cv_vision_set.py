@@ -93,7 +93,10 @@ def build_mmvp(cfg: dict, img_dir: Path, seed: int) -> list[dict]:
         out.append({
             "uid": f"mmvp:{i}",
             "dataset": "mmvp",
-            "image_id": f"mmvp_{i // 2}",
+            # Pairs are MMVP questions (1, 2), (3, 4), ...; `i` is the dataset row, which follows
+            # file-name order ("1.jpg", "10.jpg", ...), so pair by q_idx, not by i (fixed 12/8).
+            "image_id": f"mmvp_pair_{(q_idx - 1) // 2}",
+            "q_idx": q_idx,
             "question": prompt,
             "choices": [],
             "answers": [str(ans)],
