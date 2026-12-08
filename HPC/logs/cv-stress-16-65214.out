@@ -1,0 +1,47 @@
+[stress/16bit] 0 done, 1000 to run
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:34<01:42, 34.18s/it]Loading checkpoint shards:  50%|█████     | 2/4 [01:08<01:08, 34.39s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [01:44<00:35, 35.21s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:05<00:00, 29.53s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:05<00:00, 31.43s/it]
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+/ext3/miniforge3/lib/python3.14/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+[stress/16bit] 25/1000 pred='519462'
+[stress/16bit] 50/1000 pred='1812'
+[stress/16bit] 75/1000 pred='22'
+[stress/16bit] 100/1000 pred='0.43'
+[stress/16bit] 125/1000 pred='10.7'
+[stress/16bit] 150/1000 pred='24'
+[stress/16bit] 175/1000 pred='Sofia Vergara'
+[stress/16bit] 200/1000 pred='Casual consumers**'
+[stress/16bit] 225/1000 pred='3352.74'
+[stress/16bit] 250/1000 pred='22'
+[stress/16bit] 275/1000 pred='34'
+[stress/16bit] 300/1000 pred='44619'
+[stress/16bit] 325/1000 pred='716883'
+[stress/16bit] 350/1000 pred='Conservative'
+[stress/16bit] 375/1000 pred='6.23'
+[stress/16bit] 400/1000 pred='35.94'
+[stress/16bit] 425/1000 pred='56'
+[stress/16bit] 450/1000 pred='54.5'
+[stress/16bit] 475/1000 pred='3.13'
+[stress/16bit] 500/1000 pred='2.76'
+[stress/16bit] 525/1000 pred='no'
+[stress/16bit] 550/1000 pred='No'
+[stress/16bit] 575/1000 pred='Yes'
+[stress/16bit] 600/1000 pred='no'
+[stress/16bit] 625/1000 pred='No'
+[stress/16bit] 650/1000 pred='No'
+[stress/16bit] 675/1000 pred='No'
+[stress/16bit] 700/1000 pred='No'
+[stress/16bit] 725/1000 pred='no'
+[stress/16bit] 750/1000 pred='no'
+[stress/16bit] 775/1000 pred='No'
+[stress/16bit] 800/1000 pred='No'
+[stress/16bit] 825/1000 pred='No'
+[stress/16bit] 850/1000 pred='No'
+[stress/16bit] 875/1000 pred='no'
+[stress/16bit] 900/1000 pred='No'
+[stress/16bit] 925/1000 pred='No'
+[stress/16bit] 950/1000 pred='Yes'
+[stress/16bit] 975/1000 pred='Yes'
+[stress/16bit] 1000/1000 pred='No'
+Wrote outputs/exp_stress_qwen3vl8b/16bit.jsonl and outputs/exp_stress_qwen3vl8b/16bit.meta.json

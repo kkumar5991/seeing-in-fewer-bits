@@ -1,0 +1,49 @@
+[stress/nf4] 0 done, 1000 to run
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards:  25%|██▌       | 1/4 [00:33<01:39, 33.27s/it]Loading checkpoint shards:  50%|█████     | 2/4 [01:07<01:07, 33.67s/it]Loading checkpoint shards:  75%|███████▌  | 3/4 [01:42<00:34, 34.28s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:04<00:00, 29.52s/it]Loading checkpoint shards: 100%|██████████| 4/4 [02:04<00:00, 31.11s/it]
+The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+/ext3/miniforge3/lib/python3.14/site-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+/ext3/miniforge3/lib/python3.14/site-packages/bitsandbytes/backends/cuda/ops.py:957: UserWarning: inner dimension (4304) is not aligned for fast kernel with blocksize=64, falling back to slower implementation.
+  warn(
+[stress/nf4] 25/1000 pred='519462'
+[stress/nf4] 50/1000 pred='1812'
+[stress/nf4] 75/1000 pred='22'
+[stress/nf4] 100/1000 pred='0.43'
+[stress/nf4] 125/1000 pred='10.7'
+[stress/nf4] 150/1000 pred='24'
+[stress/nf4] 175/1000 pred='Sofia Vergara'
+[stress/nf4] 200/1000 pred='Casual consumers'
+[stress/nf4] 225/1000 pred='3352.74'
+[stress/nf4] 250/1000 pred='22'
+[stress/nf4] 275/1000 pred='34'
+[stress/nf4] 300/1000 pred='45259'
+[stress/nf4] 325/1000 pred='716883'
+[stress/nf4] 350/1000 pred='Conservative'
+[stress/nf4] 375/1000 pred='6.23'
+[stress/nf4] 400/1000 pred='34.94'
+[stress/nf4] 425/1000 pred='56'
+[stress/nf4] 450/1000 pred='54.5'
+[stress/nf4] 475/1000 pred='3.13'
+[stress/nf4] 500/1000 pred='2.76'
+[stress/nf4] 525/1000 pred='no'
+[stress/nf4] 550/1000 pred='No'
+[stress/nf4] 575/1000 pred='Yes'
+[stress/nf4] 600/1000 pred='yes'
+[stress/nf4] 625/1000 pred='No'
+[stress/nf4] 650/1000 pred='No'
+[stress/nf4] 675/1000 pred='No'
+[stress/nf4] 700/1000 pred='No'
+[stress/nf4] 725/1000 pred='yes'
+[stress/nf4] 750/1000 pred='No'
+[stress/nf4] 775/1000 pred='No'
+[stress/nf4] 800/1000 pred='No'
+[stress/nf4] 825/1000 pred='No'
+[stress/nf4] 850/1000 pred='No'
+[stress/nf4] 875/1000 pred='no'
+[stress/nf4] 900/1000 pred='No'
+[stress/nf4] 925/1000 pred='No'
+[stress/nf4] 950/1000 pred='Yes'
+[stress/nf4] 975/1000 pred='Yes'
+[stress/nf4] 1000/1000 pred='No'
+Wrote outputs/exp_stress_qwen3vl8b/nf4.jsonl and outputs/exp_stress_qwen3vl8b/nf4.meta.json
