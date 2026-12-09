@@ -28,10 +28,13 @@ src/fewerbits/
   scoring.py              official VQA normalization, VQA consensus accuracy, GQA exact match
   results.py              load scored outputs; paired deltas, image-clustered bootstrap CIs, Holm
   routing.py              routing curves (exact under ties), budget bootstrap, router features/models
+  mechanism.py            hooks on the vision module: capture / swap / perturb the visual tokens
 scripts/
   build_pilot_set.py      sample questions once; save original image bytes + manifest.jsonl
   build_main_set.py       main set from full splits: per-capability quotas + folds -> data/main/
   restore_set.py          restore a set's images from its manifest (same questions, no resampling)
+  exp/run_mechanism.py    experiment 1: swap visual tokens between 16-bit and nf4, matched noise
+  exp/analyze_mechanism.py  interaction, noise amplification, drift -> outputs/mechanism/
   run_inference.py        one precision per process -> outputs/<precision>.jsonl + .meta.json
                           + features/<precision>/shard_*.npz
   summarize.py            per-dataset/capability scores, paired deltas with bootstrap CIs, resources

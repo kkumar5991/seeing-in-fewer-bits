@@ -10,13 +10,14 @@
 #   bash HPC/exp/submit_headline.sh --split -p g2-standard-12 --mem=40G                          # 1-GPU L4 jobs
 #   bash HPC/exp/submit_headline.sh --export=ALL,LIMIT=5                                         # quick check
 # Run from anywhere inside the repo; data/main and the model weights must already exist.
+# Other run lists (e.g. experiment 1): RUNS=HPC/exp/mech_runs.txt POST=HPC/exp/mech_post.sh bash $0 --split -t 04:00:00
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p HPC/logs
 
 SPLIT=0
 if [[ ${1:-} == --split ]]; then SPLIT=1; shift; fi
-RUNS=HPC/exp/headline_runs.txt
+RUNS=${RUNS:-HPC/exp/headline_runs.txt}   # another run list: RUNS=... POST=... bash $0
 
 [[ -f data/main/manifest.jsonl ]] || { echo "data/main/manifest.jsonl is missing: build the main set first" >&2; exit 1; }
 
@@ -28,7 +29,7 @@ if [[ ! -f data/cv_vision/manifest.jsonl ]]; then
 fi
 
 if (( ! SPLIT )); then
-  job=$(sbatch --parsable "${DEP[@]}" "$@" HPC/exp/headline.sbatch)
+  job=$(sbatch --parsable ${DEP[@]+"${DEP[@]}"} "$@" HPC/exp/headline.sbatch)
   echo "Submitted headline job $job: $(grep -cEv '^[[:space:]]*(#|$)' "$RUNS") runs, then the analyses."
   echo "Watch: squeue -u \$USER    Overview: HPC/logs/cv-headline-$job.out"
   exit 0
@@ -37,7 +38,7 @@ fi
 JOBS=()
 while read -r script config precision; do
   # RUN travels in the environment (sbatch exports it), so a user --export=ALL,LIMIT=5 keeps it.
-  job=$(RUN="$script $config $precision" sbatch --parsable "${DEP[@]}" "$@" HPC/exp/headline_one.sbatch)
+  job=$(RUN="$script $config $precision" sbatch --parsable ${DEP[@]+"${DEP[@]}"} "$@" HPC/exp/headline_one.sbatch)
   JOBS+=("$job")
   echo "  $job  $config $precision"
 done < <(grep -Ev '^[[:space:]]*(#|$)' "$RUNS")

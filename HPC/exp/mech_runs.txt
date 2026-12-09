@@ -1,0 +1,7 @@
+# Experiment 1 (exp/compounding): visual-token swap + matched noise, 16-bit and nf4 on one GPU.
+# One run per line: script, config, precision ("pair" = 16bit + nf4, both loaded). Longest first.
+# Submit:  RUNS=HPC/exp/mech_runs.txt POST=HPC/exp/mech_post.sh bash HPC/exp/submit_headline.sh --split -t 04:00:00
+scripts/exp/run_mechanism.py  configs/main.yaml                         pair
+scripts/exp/run_mechanism.py  configs/main_qwen25vl7b.yaml              pair
+scripts/exp/run_mechanism.py  configs/exp/cv_vision_qwen3vl8b.yaml      pair
+scripts/exp/run_mechanism.py  configs/exp/cv_vision_qwen25vl7b.yaml     pair

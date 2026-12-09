@@ -76,7 +76,7 @@ wait "${PIDS[@]}" || true
 if [[ -n $LIMIT_ARG ]]; then
   echo "Quick check (LIMIT=$LIMIT): skipping the analyses."
 else
-  bash HPC/exp/headline_post.sh || echo "Some post-run steps failed (see above)."
+  bash "${POST:-HPC/exp/headline_post.sh}" || echo "Some post-run steps failed (see above)."
 fi
 
 echo "Done at $(date)."

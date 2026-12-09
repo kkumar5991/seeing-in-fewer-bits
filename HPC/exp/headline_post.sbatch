@@ -1,5 +1,5 @@
 #!/bin/bash
-# CPU job after the --split runs: layer check + analyses (HPC/exp/headline_post.sh).
+# CPU job after the --split runs: the post-run step, $POST (default HPC/exp/headline_post.sh).
 #SBATCH --job-name=cv-hl-post
 #SBATCH --account=csci_ga_2271-2026fa
 #SBATCH --partition=n2c48m24
@@ -11,4 +11,4 @@
 
 set -uo pipefail
 cd "$SLURM_SUBMIT_DIR"
-bash HPC/exp/headline_post.sh
+bash "${POST:-HPC/exp/headline_post.sh}"
