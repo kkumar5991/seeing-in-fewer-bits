@@ -52,15 +52,15 @@ worker() {
   local gpu=$1 run script config precision t0
   export CUDA_VISIBLE_DEVICES=$gpu
   while run=$(next_run); do
-    read -r script config precision <<< "$run"
+    read -r script config precision extra <<< "$run"   # extra: optional script arguments
     t0=$(date +%s)
-    echo "$(date +%T)  GPU $gpu  start  $config $precision" >&3
+    echo "$(date +%T)  GPU $gpu  start  $config $precision $extra" >&3
     echo "=== $script $config $precision ($(date +%T)) ==="
-    if run_in_env "python -u $script --config $config --precision $precision $LIMIT_ARG"; then
-      echo "$(date +%T)  GPU $gpu  done   $config $precision ($(( ($(date +%s) - t0) / 60 )) min)" >&3
+    if run_in_env "python -u $script --config $config --precision $precision $extra $LIMIT_ARG"; then
+      echo "$(date +%T)  GPU $gpu  done   $config $precision $extra ($(( ($(date +%s) - t0) / 60 )) min)" >&3
     else
-      echo "$(date +%T)  GPU $gpu  FAILED $config $precision (see $NAME-$SLURM_JOB_ID-gpu$gpu.out)" >&3
-      echo "$config $precision" >> "$WORK/failed"
+      echo "$(date +%T)  GPU $gpu  FAILED $config $precision $extra (see $NAME-$SLURM_JOB_ID-gpu$gpu.out)" >&3
+      echo "$config $precision $extra" >> "$WORK/failed"
     fi
   done
 }

@@ -65,8 +65,8 @@ def load_run(run_dir: Path) -> tuple[pd.DataFrame, dict]:
 
 
 def run_label(run_dir: Path, meta: dict) -> tuple[str, str, str]:
-    """(model label, question set, model tag) from the folder name exp_mech_<set>_<tag>."""
-    name = run_dir.name.removeprefix("exp_mech_")
+    """(model label, question set, model tag) from the folder name exp_mech_<set>_<tag>[__<datasets>]."""
+    name = run_dir.name.removeprefix("exp_mech_").split("__")[0]
     qset, tag = ("main", name.removeprefix("main_")) if name.startswith("main_") else \
         ("cv_vision", name.removeprefix("cv_vision_"))
     return meta["model_id"].split("/")[-1].removesuffix("-Instruct"), qset, tag
@@ -182,6 +182,10 @@ def main():
     dirs = [d for d in dirs if (d / "meta.json").exists() and (d / "mech.jsonl").exists()]
     if not dirs:
         raise SystemExit("no finished exp_mech_* runs (meta.json + mech.jsonl)")
+    # Chunks of one model x question set (exp_mech_<set>_<model>__<datasets>) are analyzed together.
+    runs: dict[str, list[Path]] = {}
+    for d in dirs:
+        runs.setdefault(d.name.split("__")[0], []).append(d)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -190,8 +194,13 @@ def main():
                           "`*` = CI excludes 0. Cells: L16/L4 = 16-bit / 4-bit language model, V16/V4 = "
                           "16-bit / 4-bit visual tokens, N = 16-bit tokens + random noise as large as the "
                           "real error (per token).", ""]
-    for d in dirs:
-        w, meta = load_run(d)
+    for chunks in runs.values():
+        loaded = [load_run(d) for d in chunks]
+        w = pd.concat([x[0] for x in loaded], ignore_index=True).drop_duplicates("uid", keep="last")
+        meta = loaded[0][1]
+        if any(x[1]["noise_scales"] != meta["noise_scales"] for x in loaded):
+            raise SystemExit(f"chunks {[d.name for d in chunks]} used different noise scales")
+        d = chunks[0]
         model, qset, tag = run_label(d, meta)
         scales = [f"{s:g}" for s in meta["noise_scales"]]
         groups = [("all", w)] + [(ds, g) for ds, g in w.groupby("dataset")] if w.dataset.nunique() > 1 else [("all", w)]

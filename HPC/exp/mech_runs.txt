@@ -1,7 +1,13 @@
 # Experiment 1 (exp/compounding): visual-token swap + matched noise, 16-bit and nf4 on one GPU.
-# One run per line: script, config, precision ("pair" = 16bit + nf4, both loaded). Longest first.
-# Submit:  RUNS=HPC/exp/mech_runs.txt POST=HPC/exp/mech_post.sh bash HPC/exp/submit_headline.sh --split -t 04:00:00
-scripts/exp/run_mechanism.py  configs/main.yaml                         pair
-scripts/exp/run_mechanism.py  configs/main_qwen25vl7b.yaml              pair
-scripts/exp/run_mechanism.py  configs/exp/cv_vision_qwen3vl8b.yaml      pair
-scripts/exp/run_mechanism.py  configs/exp/cv_vision_qwen25vl7b.yaml     pair
+# One run per line: script, config, precision ("pair" = 16bit + nf4, both loaded), extra arguments.
+# The main set is split by dataset so every job fits the default 1.5 h limit (~35-50 min each);
+# each chunk writes its own folder and analyze_mechanism.py merges them. Longest first.
+# Submit:  RUNS=HPC/exp/mech_runs.txt POST=HPC/exp/mech_post.sh bash HPC/exp/submit_headline.sh --split
+scripts/exp/run_mechanism.py  configs/main.yaml                      pair  --datasets textvqa
+scripts/exp/run_mechanism.py  configs/main_qwen25vl7b.yaml           pair  --datasets textvqa
+scripts/exp/run_mechanism.py  configs/main.yaml                      pair  --datasets gqa
+scripts/exp/run_mechanism.py  configs/main_qwen25vl7b.yaml           pair  --datasets gqa
+scripts/exp/run_mechanism.py  configs/main.yaml                      pair  --datasets vqav2
+scripts/exp/run_mechanism.py  configs/main_qwen25vl7b.yaml           pair  --datasets vqav2
+scripts/exp/run_mechanism.py  configs/exp/cv_vision_qwen3vl8b.yaml   pair
+scripts/exp/run_mechanism.py  configs/exp/cv_vision_qwen25vl7b.yaml  pair

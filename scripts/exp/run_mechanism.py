@@ -14,7 +14,7 @@ scripts/exp/analyze_mechanism.py from the manifest.
   python scripts/exp/run_mechanism.py --config configs/main.yaml
   python scripts/exp/run_mechanism.py --config configs/exp/cv_vision_qwen25vl7b.yaml --datasets mmvp --limit 20
 
-Output: outputs/exp_mech_<set>_<model>/mech.jsonl (+ meta.json); resumes per question.
+Output: outputs/exp_mech_<set>_<model>[__<datasets>]/mech.jsonl (+ meta.json); resumes per question.
 """
 
 from __future__ import annotations
@@ -38,9 +38,12 @@ from fewerbits.model import VQAModel
 KEEP = ("raw_prediction", "first_token_margin", "first_token_logprob", "logprob_mean", "latency_s")
 
 
-def out_dir_for(cfg: dict) -> Path:
+def out_dir_for(cfg: dict, datasets: list[str] | None = None) -> Path:
+    """outputs/exp_mech_<set>_<model>, plus __<datasets> for a chunk (each chunk its own folder,
+    so chunks can run as parallel jobs; analyze_mechanism.py merges them)."""
     tag = Path(cfg["paths"]["outputs_dir"]).name.removeprefix("exp_")   # main_qwen3vl8b, cv_vision_qwen3vl8b
-    return Path("outputs") / f"exp_mech_{tag}"
+    suffix = "__" + "-".join(sorted(datasets)) if datasets else ""
+    return Path("outputs") / f"exp_mech_{tag}{suffix}"
 
 
 def load_done(path: Path) -> set[str]:
@@ -78,7 +81,7 @@ def main():
     if args.datasets:
         records = [r for r in records if r["dataset"] in set(args.datasets)]
     records = records[: args.limit]
-    out_dir = Path(args.out) if args.out else out_dir_for(cfg)
+    out_dir = Path(args.out) if args.out else out_dir_for(cfg, args.datasets)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "mech.jsonl"
     done = load_done(out_path)

@@ -10,7 +10,7 @@
 #   bash HPC/exp/submit_headline.sh --split -p g2-standard-12 --mem=40G                          # 1-GPU L4 jobs
 #   bash HPC/exp/submit_headline.sh --export=ALL,LIMIT=5                                         # quick check
 # Run from anywhere inside the repo; data/main and the model weights must already exist.
-# Other run lists (e.g. experiment 1): RUNS=HPC/exp/mech_runs.txt POST=HPC/exp/mech_post.sh bash $0 --split -t 04:00:00
+# Other run lists (e.g. experiment 1): RUNS=HPC/exp/mech_runs.txt POST=HPC/exp/mech_post.sh bash $0 --split
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p HPC/logs
@@ -36,11 +36,11 @@ if (( ! SPLIT )); then
 fi
 
 JOBS=()
-while read -r script config precision; do
+while read -r script config precision extra; do
   # RUN travels in the environment (sbatch exports it), so a user --export=ALL,LIMIT=5 keeps it.
-  job=$(RUN="$script $config $precision" sbatch --parsable ${DEP[@]+"${DEP[@]}"} "$@" HPC/exp/headline_one.sbatch)
+  job=$(RUN="$script $config $precision $extra" sbatch --parsable ${DEP[@]+"${DEP[@]}"} "$@" HPC/exp/headline_one.sbatch)
   JOBS+=("$job")
-  echo "  $job  $config $precision"
+  echo "  $job  $config $precision $extra"
 done < <(grep -Ev '^[[:space:]]*(#|$)' "$RUNS")
 # afterany: analyze whatever finished, even if one run failed (its results are reported missing).
 post=$(sbatch --parsable --dependency=afterany:"$(IFS=:; echo "${JOBS[*]}")" HPC/exp/headline_post.sbatch)
