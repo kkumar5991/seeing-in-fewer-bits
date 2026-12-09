@@ -141,15 +141,16 @@ def main():
                     cells[f"L16_{tag}"] = cell(hi.answer(image, q))
                 with t_lo.replace(noisy):
                     cells[f"L4_{tag}"] = cell(lo.answer(image, q))
+            drift = drift_stats(v16, v4)
             rows.append({"uid": rec["uid"], "dataset": rec["dataset"], "capability": rec.get("capability"),
-                         **drift_stats(v16, v4), "cells": cells})
+                         **drift, "cells": cells})
             if len(rows) >= 10:
                 flush()
             if i % 25 == 0 or i == len(todo):
                 rate = (time.time() - t0) / i
                 print(f"[mech] {i}/{len(todo)}  {rate:.1f} s/question  last: {q[:50]!r} -> "
                       f"16/16 {cells['L16_V16']['raw_prediction']!r} | 4/4 {cells['L4_V4']['raw_prediction']!r} | "
-                      f"drift {rows[-1]['drift_rel_main'] if rows else ''}", flush=True)
+                      f"drift {drift['drift_rel_main']:.3f}", flush=True)
     finally:
         flush()
 

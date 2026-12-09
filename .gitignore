@@ -18,6 +18,7 @@
 # scored.csv (rebuilt by summarize.py) and the label-audit sheet.
 /outputs/*
 !/outputs/components/
+!/outputs/mechanism/
 !/outputs/exp_*/
 !/outputs/main_*/
 !/outputs/pilot_*/
