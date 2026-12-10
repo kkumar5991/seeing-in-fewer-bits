@@ -1,0 +1,4 @@
+# Separate outputs prevent the new pilot from resuming the team's tracked results.
+base: ../pilot.yaml
+paths:
+  outputs_dir: outputs/exp_ood_pilot_qwen25vl7b

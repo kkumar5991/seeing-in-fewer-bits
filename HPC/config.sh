@@ -6,7 +6,7 @@
 #   $SCRATCH/hf_cache                                    Hugging Face models + datasets
 # Override any path by exporting it before submitting, e.g. OVERLAY=... sbatch --export=ALL ...
 
-export ACCOUNT=csci_ga_2271-2026fa
+export ACCOUNT=${ACCOUNT:-${SLURM_JOB_ACCOUNT:-csci_ga_2271-2026fa}}
 # Repo root = the folder above HPC/, wherever the repo was cloned.
 export REPO_DIR=${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 export SIF=${SIF:-$SCRATCH/cuda13.0.1-cudnn9.13.0-ubuntu-24.04.3.sif}
