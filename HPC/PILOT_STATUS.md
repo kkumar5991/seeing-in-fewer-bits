@@ -45,8 +45,9 @@ Downloaded through authenticated OOD Files and stored in
 `outputs/exp_ood_pilot_qwen25vl7b/`. Each precision has five unique, paired
 question IDs, nonempty predictions, finite numeric values, positive latency,
 scores in [0, 1], and matching finite 5 x 3584 float32 feature arrays.
-The final job log records successful summary generation. Slurm accounting
-exit status has not been independently retrieved after the monitoring session expired.
+The final job log records successful summary generation. Slurm accounting independently confirms job 70977 COMPLETED, exit 0:0,
+elapsed 00:03:56, under csci_ga_3033_91-2026fa. Job 70951 failed with exit 2:0
+after 00:03:24 due to the malformed precision argument noted above.
 
 | Precision | Inference peak GiB | Mean latency seconds |
 | --- | ---: | ---: |
