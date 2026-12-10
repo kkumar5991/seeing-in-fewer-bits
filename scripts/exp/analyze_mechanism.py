@@ -28,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from analyze_cv_vision import mmvp_question_index, score_mcq  # noqa: E402
+from analyze_cv_vision import mmvp_question_index, options_for, predicted_letter, score_mcq  # noqa: E402
 
 from fewerbits.data import read_manifest  # noqa: E402
 from fewerbits.results import mean_ci  # noqa: E402
@@ -42,6 +42,7 @@ LM_STYLE = {"16": ("#2f3c7e", "o", "16-bit language model"), "4": ("#f47230", "s
 def load_run(run_dir: Path) -> tuple[pd.DataFrame, dict]:
     meta = json.loads((run_dir / "meta.json").read_text())
     manifest = {r["uid"]: r for r in read_manifest(Path(meta["data_dir"]) / "manifest.jsonl")}
+    _RECORDS.update(manifest)
     rows = []
     for line in (run_dir / "mech.jsonl").read_text().splitlines():
         r = json.loads(line)
@@ -58,7 +59,10 @@ def load_run(run_dir: Path) -> tuple[pd.DataFrame, dict]:
             row[f"s_{name}"] = (score(ds, pred, rec["answers"]) if ds in VQA else
                                 score_mcq(pred, rec["answers"], rec.get("choices"), rec.get("question", "")))
             row[f"m_{name}"] = c.get("first_token_margin")
-            row[f"a_{name}"] = normalize_answer(clean_prediction(pred))
+            # Multiple choice: compare option letters, so "(b) No" and "b" are the same answer.
+            row[f"a_{name}"] = (normalize_answer(clean_prediction(pred)) if ds in VQA else
+                                predicted_letter(pred, options_for(rec.get("choices"), rec.get("question", "")))
+                                or normalize_answer(clean_prediction(pred)))
             row[f"p_{name}"] = pred
         rows.append(row)
     return pd.DataFrame(rows), meta
@@ -107,6 +111,18 @@ def analyze(w: pd.DataFrame, scales: list[str]) -> dict:
     return out
 
 
+def _answer_key(uid: str, pred: str, w: pd.DataFrame) -> str:
+    """Normalize a reference answer the same way as the cells (option letter for multiple choice)."""
+    rec = _RECORDS.get(uid, {})
+    if rec.get("dataset") in VQA or not rec:
+        return normalize_answer(clean_prediction(pred))
+    return (predicted_letter(pred, options_for(rec.get("choices"), rec.get("question", "")))
+            or normalize_answer(clean_prediction(pred)))
+
+
+_RECORDS: dict = {}
+
+
 REFERENCES = {  # cell -> separate earlier run that should give the same answers
     "main": {"L16_V16": "main_{t}/16bit", "L4_V4": "main_{t}/nf4", "L16_V4": "exp_visiononly4_{t}/nf4",
              "L4_V16": "exp_vision16_{t}/nf4"},
@@ -122,7 +138,8 @@ def agreement(w: pd.DataFrame, qset: str, tag: str) -> dict:
         if not path.exists():
             continue
         r = pd.read_json(path, lines=True, dtype={"raw_prediction": str}).drop_duplicates("uid", keep="last")
-        ref_ans = r.set_index("uid").raw_prediction.fillna("").map(lambda p: normalize_answer(clean_prediction(p)))
+        ref_ans = r.set_index("uid").raw_prediction.fillna("")
+        ref_ans = pd.Series({u: _answer_key(u, p, w) for u, p in ref_ans.items() if u in set(w.uid)}, dtype=object)
         common = w.set_index("uid").join(ref_ans.rename("ref"), how="inner")
         if len(common):
             out[cell_name] = 100 * float((common[f"a_{cell_name}"] == common["ref"]).mean())
