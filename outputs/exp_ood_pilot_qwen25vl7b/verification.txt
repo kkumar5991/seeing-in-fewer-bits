@@ -1,0 +1,1 @@
+PASS: 5 unique paired question IDs per precision; nonempty predictions; finite numeric outputs; positive latency; scores in [0,1]; feature IDs match predictions; 5 x 3584 finite float32 features per precision. Quantization audits: 162 vision and 196 language linear layers use expected 16bit/INT8/NF4 classes.
