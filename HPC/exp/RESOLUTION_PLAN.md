@@ -45,10 +45,10 @@ CPU preparation builds main after pilot and checks both canonical fingerprints,
 image presence and fold isolation. Any mismatch fails the dependency chain; do not
 silently substitute a different cohort. Model downloads happen on CPU.
 
-`bash HPC/exp/submit_resolution.sh` submits preparation -> four placement restart
+`bash HPC/exp/submit_resolution.sh` submits preparation -> eight model/placement restart
 checks -> 24 GPU cells -> CPU analyses. At most two A100s concurrently. Each full
 cell has a one-hour limit; the initial matrix is capped at 24 GPU-hours plus at
-most 80 GPU-minutes of restart checks. Up to two cooperative timeout requeues per
+most 160 GPU-minutes of restart checks. Up to two cooperative timeout requeues per
 cell may increase the cap to 72 GPU-hours (well below the stated 300-hour allocation,
 but prior account usage must still be checked). Scheduler preemption/requeue policy
 is external and may impose different limits. Do not submit duplicate arrays.

@@ -48,8 +48,8 @@ def main():
     refdir = base / f'{a.model}_t1024_16bit'
     for d in [lowdir, refdir]:
         assert (d/'complete.json').exists(), 'Inference incomplete'
-    frame = pd.read_json(lowdir/'nf4.jsonl', lines=True).sort_values('uid').reset_index(drop=True)
-    ref = pd.read_json(refdir/'16bit.jsonl', lines=True).set_index('uid')
+    frame = pd.read_json(lowdir/'nf4.jsonl', lines=True, dtype={'uid': str, 'image_id': str}).sort_values('uid').reset_index(drop=True)
+    ref = pd.read_json(refdir/'16bit.jsonl', lines=True, dtype={'uid': str, 'image_id': str}).set_index('uid')
     assert set(frame.uid) == set(ref.index) and not frame.uid.duplicated().any()
     frame['delta'] = frame.uid.map(ref.score) - frame.score
     frame['latency_ref'] = frame.uid.map(ref.latency_s)

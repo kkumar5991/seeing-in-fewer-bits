@@ -21,7 +21,7 @@ def interval(frame, values, n_boot=2000, seed=0):
 def load_cell(task):
     root = Path('outputs/exp_resolution') / task['name']
     complete = json.loads((root / 'complete.json').read_text())
-    frame = pd.read_json(root / (task['precision'] + '.jsonl'), lines=True)
+    frame = pd.read_json(root / (task['precision'] + '.jsonl'), lines=True, dtype={'uid': str, 'image_id': str})
     if len(frame) != complete['n'] or frame.uid.duplicated().any():
         raise ValueError('Incomplete cell: ' + task['name'])
     return frame.set_index('uid').sort_index()
