@@ -1,0 +1,15 @@
+base: ../../../configs/main.yaml
+model:
+  processor_kwargs:
+    min_pixels: 262144
+    max_pixels: 524288
+quantization:
+  skip_modules:
+  - visual
+paths:
+  data_dir: data/main
+  outputs_dir: outputs/exp_resolution/qwen3vl8b_t512_vision16
+experiment:
+  variant: vision16
+  tokens: 512
+  fold: all

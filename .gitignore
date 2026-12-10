@@ -46,3 +46,10 @@ venv/
 .DS_Store
 .vscode/
 .idea/
+
+# Durable experiment state stays on scratch/local; export only compact final results.
+/outputs/exp_resolution/*/checkpoints/
+/outputs/exp_resolution/*/features/
+/outputs/exp_resolution/*/run.lock
+/outputs/exp_resolution/*/attempt-*.json
+/outputs/exp_net_gain_*/candidate_checkpoints/

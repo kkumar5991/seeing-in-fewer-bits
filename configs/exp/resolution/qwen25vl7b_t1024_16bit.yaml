@@ -1,0 +1,14 @@
+base: ../../../configs/main_qwen25vl7b.yaml
+model:
+  processor_kwargs:
+    min_pixels: 200704
+    max_pixels: 802816
+quantization:
+  skip_modules: null
+paths:
+  data_dir: data/main
+  outputs_dir: outputs/exp_resolution/qwen25vl7b_t1024_16bit
+experiment:
+  variant: 16bit
+  tokens: 1024
+  fold: all

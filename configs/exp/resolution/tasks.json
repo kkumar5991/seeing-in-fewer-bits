@@ -1,0 +1,122 @@
+[
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t256_16bit.yaml",
+    "precision": "16bit",
+    "name": "qwen25vl7b_t256_16bit"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t256_nf4.yaml",
+    "precision": "nf4",
+    "name": "qwen25vl7b_t256_nf4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t256_vision16.yaml",
+    "precision": "nf4",
+    "name": "qwen25vl7b_t256_vision16"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t256_vision4.yaml",
+    "precision": "nf4",
+    "name": "qwen25vl7b_t256_vision4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t512_16bit.yaml",
+    "precision": "16bit",
+    "name": "qwen25vl7b_t512_16bit"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t512_nf4.yaml",
+    "precision": "nf4",
+    "name": "qwen25vl7b_t512_nf4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t512_vision16.yaml",
+    "precision": "nf4",
+    "name": "qwen25vl7b_t512_vision16"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t512_vision4.yaml",
+    "precision": "nf4",
+    "name": "qwen25vl7b_t512_vision4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t1024_16bit.yaml",
+    "precision": "16bit",
+    "name": "qwen25vl7b_t1024_16bit"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t1024_nf4.yaml",
+    "precision": "nf4",
+    "name": "qwen25vl7b_t1024_nf4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t1024_vision16.yaml",
+    "precision": "nf4",
+    "name": "qwen25vl7b_t1024_vision16"
+  },
+  {
+    "config": "configs/exp/resolution/qwen25vl7b_t1024_vision4.yaml",
+    "precision": "nf4",
+    "name": "qwen25vl7b_t1024_vision4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t256_16bit.yaml",
+    "precision": "16bit",
+    "name": "qwen3vl8b_t256_16bit"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t256_nf4.yaml",
+    "precision": "nf4",
+    "name": "qwen3vl8b_t256_nf4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t256_vision16.yaml",
+    "precision": "nf4",
+    "name": "qwen3vl8b_t256_vision16"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t256_vision4.yaml",
+    "precision": "nf4",
+    "name": "qwen3vl8b_t256_vision4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t512_16bit.yaml",
+    "precision": "16bit",
+    "name": "qwen3vl8b_t512_16bit"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t512_nf4.yaml",
+    "precision": "nf4",
+    "name": "qwen3vl8b_t512_nf4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t512_vision16.yaml",
+    "precision": "nf4",
+    "name": "qwen3vl8b_t512_vision16"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t512_vision4.yaml",
+    "precision": "nf4",
+    "name": "qwen3vl8b_t512_vision4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t1024_16bit.yaml",
+    "precision": "16bit",
+    "name": "qwen3vl8b_t1024_16bit"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t1024_nf4.yaml",
+    "precision": "nf4",
+    "name": "qwen3vl8b_t1024_nf4"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t1024_vision16.yaml",
+    "precision": "nf4",
+    "name": "qwen3vl8b_t1024_vision16"
+  },
+  {
+    "config": "configs/exp/resolution/qwen3vl8b_t1024_vision4.yaml",
+    "precision": "nf4",
+    "name": "qwen3vl8b_t1024_vision4"
+  }
+]

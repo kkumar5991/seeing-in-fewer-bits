@@ -1,0 +1,14 @@
+base: ../../../configs/main.yaml
+model:
+  processor_kwargs:
+    min_pixels: 262144
+    max_pixels: 262144
+quantization:
+  skip_modules: null
+paths:
+  data_dir: data/main
+  outputs_dir: outputs/exp_resolution/qwen3vl8b_t256_nf4
+experiment:
+  variant: nf4
+  tokens: 256
+  fold: all
