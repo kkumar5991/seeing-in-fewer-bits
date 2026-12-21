@@ -12,7 +12,11 @@
 *.ext3
 
 # Data, model outputs, caches
-/data/
+# The main set's question list is tracked, so runs can use exactly the same questions.
+/data/*
+!/data/main/
+/data/main/*
+!/data/main/manifest.jsonl
 # Results are tracked (~10 MB) so the team can work from them; everything else in outputs/ stays
 # local. Not tracked: hidden-state features (~260 MB, needed only to retrain the router),
 # scored.csv (rebuilt by summarize.py) and the label-audit sheet.

@@ -50,7 +50,15 @@ tests/                    scoring, confidence, feature-store, config, sampling, 
 HPC/                      NYU HPC: env setup, Slurm jobs (1-GPU and 2-GPU)
 ```
 
-`data/`, `outputs/`, `Report/` (proposal, report drafts, Agent Track log), `Colab/`, and `HPC/logs/` are git-ignored.
+Results are tracked in `outputs/`: every model answer (`*.jsonl`), run settings (`*.meta.json`), and the analysis
+tables. Images, model weights, and hidden-state features are not tracked.
+
+`data/main/manifest.jsonl` is the exact main question set (2,984 questions with folds). To restore its images:
+
+```bash
+python scripts/restore_set.py --config configs/main.yaml --manifest data/main/manifest.jsonl
+```
+
 `HPC/` holds the NYU HPC setup and Slurm scripts; see [HPC/README.md](HPC/README.md).
 
 ## Setup
